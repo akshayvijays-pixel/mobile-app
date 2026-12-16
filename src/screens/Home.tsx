@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { TRIMESTERS } from '../content';
 import { BABY_TIPS, DIET_TIPS } from '../care';
-import { Card, Chip, H1, H2, LAYER, LayerTag, LanguagePicker, P, ReviewBanner, Seg, Sources } from '../ui';
+import { Card, Chip, H1, H2, LAYER, LayerTag, LanguagePicker, P, ReviewBanner, Seg } from '../ui';
 import { fill, useT, useTx, useX } from '../i18n';
 import { C } from '../theme';
 
@@ -53,7 +53,6 @@ export default function Home({ status, onEditDue, worker }: { status: Status | n
             <Card key={tip.title.en}>
               <H2>{tx(tip.title)}</H2>
               <P>{tx(tip.body)}</P>
-              <Sources ids={tip.sources} />
             </Card>
           ))}
         </>
@@ -66,7 +65,6 @@ export default function Home({ status, onEditDue, worker }: { status: Status | n
             <Card key={c.title.en}>
               <H2>{tx(c.title)}</H2>
               <P>{tx(c.body)}</P>
-              <Sources ids={c.sources} />
             </Card>
           ))}
         </>
@@ -79,7 +77,6 @@ export default function Home({ status, onEditDue, worker }: { status: Status | n
             <Card key={c.title.en}>
               <H2>{tx(c.title)}</H2>
               <P>{tx(c.body)}</P>
-              <Sources ids={c.sources} />
             </Card>
           ))}
         </>

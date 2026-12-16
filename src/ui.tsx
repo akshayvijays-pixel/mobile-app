@@ -1,7 +1,6 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View, ViewStyle, Linking } from 'react-native';
+import { Pressable, StyleSheet, Text, TextInput, View, ViewStyle } from 'react-native';
 import { C, radius } from './theme';
-import { sourceById } from './content';
 import { LANGS, useLang, useT } from './i18n';
 
 export const Card = ({ children, style }: { children: React.ReactNode; style?: ViewStyle }) => (
@@ -25,24 +24,6 @@ export const Button = ({ label, onPress, kind = 'primary' }: { label: string; on
     <Text style={[s.btnText, kind === 'ghost' && { color: C.primary }]}>{label}</Text>
   </Pressable>
 );
-
-export const Sources = ({ ids }: { ids: string[] }) => {
-  const t = useT();
-  return (
-  <View style={{ marginTop: 6, flexDirection: 'row', flexWrap: 'wrap' }}>
-    {ids.map((id, i) => {
-      const src = sourceById(id);
-      if (!src) return null;
-      const short = src.cite.split('.')[0];
-      return (
-        <Text key={id} style={s.src} onPress={() => Linking.openURL('https://doi.org/' + src.doi)}>
-          {i ? ' · ' : t.source}{short}
-        </Text>
-      );
-    })}
-  </View>
-  );
-};
 
 export const ReviewBanner = () => {
   const t = useT();
@@ -74,7 +55,6 @@ const s = StyleSheet.create({
   chipText: { color: C.ink, fontSize: 14 },
   btn: { backgroundColor: C.primary, paddingVertical: 12, paddingHorizontal: 18, borderRadius: 12, alignItems: 'center', marginTop: 8 },
   btnText: { color: '#fff', fontWeight: '700', fontSize: 15 },
-  src: { fontSize: 12, color: C.teal, textDecorationLine: 'underline' },
   banner: { backgroundColor: C.primarySoft, padding: 10, borderRadius: 12, marginBottom: 12 },
   bannerText: { fontSize: 12, color: C.primary, lineHeight: 17 },
 });

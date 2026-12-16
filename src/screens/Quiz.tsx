@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { QUIZ, QUIZ_SOURCES } from '../care';
-import { Button, Card, H1, LAYER, LayerTag, P, Sources } from '../ui';
+import { QUIZ } from '../care';
+import { Button, Card, H1, LAYER, LayerTag, P } from '../ui';
 import { fill, useTx, useX } from '../i18n';
 import { C } from '../theme';
 
@@ -31,7 +31,6 @@ export default function Quiz() {
         <Card>
           <Text style={{ fontSize: 22, fontWeight: '800', color: C.primary, marginBottom: 8 }}>{fill(x.score, { n: right, total: QUIZ.length })}</Text>
           <Button label={x.again} onPress={() => { setI(0); setPick(null); setRight(0); }} />
-          <Sources ids={QUIZ_SOURCES} />
         </Card>
       ) : (
         <Card>

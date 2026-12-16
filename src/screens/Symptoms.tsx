@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { SYMPTOMS, URGENCY_TEXT, Urgency } from '../care';
-import { Card, H1, LAYER, LayerTag, P, Sources } from '../ui';
+import { Card, H1, LAYER, LayerTag, P } from '../ui';
 import { useTx, useX } from '../i18n';
 import { C } from '../theme';
 
@@ -33,7 +33,6 @@ export default function Symptoms() {
               <View style={{ marginTop: 8 }}>
                 <Text style={{ color: col, fontWeight: '800', marginBottom: 4 }}>{tx(URGENCY_TEXT[s.urgency])}</Text>
                 <P>{tx(s.advice)}</P>
-                <Sources ids={['steinberg2013']} />
               </View>
             )}
           </Card>

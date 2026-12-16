@@ -305,4 +305,3 @@ export const QUIZ: QuizQ[] = [
   },
 ];
 
-export const QUIZ_SOURCES = ['steinberg2013', 'hagai2015', 'kamalabadi2023', 'holve2021', 'fdi2024', 'gomersall2024'];
