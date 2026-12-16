@@ -1,22 +1,34 @@
 import React, { useState } from 'react';
-import { Platform, Pressable, SafeAreaView, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { usePersisted, pregnancyStatus, dueDateFromWeek } from './src/storage';
 import { C } from './src/theme';
-import { Button, Card, H1, LanguagePicker, P, ReviewBanner } from './src/ui';
-import { Lang, LangProvider, useT } from './src/i18n';
+import { Button, Card, Chip, H1, H2, LanguagePicker, P, ReviewBanner } from './src/ui';
+import { Lang, LangProvider, useT, useX } from './src/i18n';
 import Home from './src/screens/Home';
-import Track from './src/screens/Track';
 import Remind from './src/screens/Remind';
-import Visits from './src/screens/Visits';
-import Learn from './src/screens/Learn';
+import Screen from './src/screens/Screen';
+import Referrals from './src/screens/Referrals';
+import { CheckScreen, FactsScreen, RecordsScreen } from './src/screens/Sections';
 
-const TABS = [
+export type Role = 'mother' | 'asha' | 'doctor' | 'dentist';
+const ROLES: Role[] = ['mother', 'asha', 'doctor', 'dentist'];
+const ROLE_ICON: Record<Role, string> = { mother: '🤰', asha: '👩🏽‍⚕️', doctor: '🩺', dentist: '🦷' };
+
+// Tabs follow the "One App, One System" layers: learn (prevention/promotion),
+// check (promotion/early intervention), records (UHC link).
+const MOTHER_TABS = [
   { id: 'home', icon: '🌸' },
-  { id: 'track', icon: '📝' },
+  { id: 'check', icon: '🔍' },
+  { id: 'facts', icon: '🛡️' },
+  { id: 'records', icon: '📋' },
   { id: 'remind', icon: '⏰' },
-  { id: 'visits', icon: '🦷' },
-  { id: 'learn', icon: '🛡️' },
+] as const;
+const WORKER_TABS = [
+  { id: 'screen', icon: '🔍' },
+  { id: 'referrals', icon: '📤' },
+  { id: 'teach', icon: '🌸' },
+  { id: 'facts', icon: '🛡️' },
 ] as const;
 
 // First launch: follow the phone's language if it is Malayalam or Hindi.
@@ -28,28 +40,82 @@ function deviceLang(): Lang {
   } catch {}
   return 'en';
 }
-type TabId = (typeof TABS)[number]['id'];
 
-function Onboarding({ onDone }: { onDone: (due: string) => void }) {
+function RolePicker({ role, onPick }: { role: Role | null; onPick: (r: Role) => void }) {
+  const x = useX();
+  return (
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
+      {ROLES.map((r) => (
+        <Pressable key={r} onPress={() => onPick(r)} accessibilityRole="radio" accessibilityState={{ selected: role === r }}
+          style={[st.role, role === r && { borderColor: C.primary, backgroundColor: C.primarySoft }]}>
+          <Text style={{ fontSize: 28 }}>{ROLE_ICON[r]}</Text>
+          <Text style={{ color: C.ink, fontWeight: '700', textAlign: 'center', marginTop: 4 }}>{x.roles[r]}</Text>
+        </Pressable>
+      ))}
+    </View>
+  );
+}
+
+function WeekStepper({ week, setWeek }: { week: number; setWeek: (f: (w: number) => number) => void }) {
   const t = useT().onboarding;
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}>
+      <Pressable onPress={() => setWeek((w) => Math.max(1, w - 1))} style={st.step} accessibilityLabel={t.less}><Text style={st.stepT}>−</Text></Pressable>
+      <Text style={{ fontSize: 36, fontWeight: '800', color: C.primary, minWidth: 90, textAlign: 'center' }}>{week}</Text>
+      <Pressable onPress={() => setWeek((w) => Math.min(42, w + 1))} style={st.step} accessibilityLabel={t.more}><Text style={st.stepT}>+</Text></Pressable>
+    </View>
+  );
+}
+
+function Onboarding({ onDone }: { onDone: (role: Role, due: string | null) => void }) {
+  const t = useT().onboarding;
+  const x = useX();
+  const [role, setRole] = useState<Role | null>(null);
   const [week, setWeek] = useState(12);
   return (
-    <View style={{ flex: 1, padding: 24, justifyContent: 'center' }}>
+    <ScrollView contentContainerStyle={{ padding: 24, flexGrow: 1, justifyContent: 'center' }}>
       <LanguagePicker />
       <Text style={{ fontSize: 44, textAlign: 'center' }}>🌸🦷</Text>
       <H1>{t.welcome}</H1>
       <P style={{ marginBottom: 16 }}>{t.subtitle}</P>
       <Card>
-        <Text style={{ color: C.ink, fontWeight: '700', marginBottom: 8 }}>{t.question}</Text>
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}>
-          <Pressable onPress={() => setWeek((w) => Math.max(1, w - 1))} style={st.step} accessibilityLabel={t.less}><Text style={st.stepT}>−</Text></Pressable>
-          <Text style={{ fontSize: 36, fontWeight: '800', color: C.primary, minWidth: 90, textAlign: 'center' }}>{week}</Text>
-          <Pressable onPress={() => setWeek((w) => Math.min(42, w + 1))} style={st.step} accessibilityLabel={t.more}><Text style={st.stepT}>+</Text></Pressable>
-        </View>
-        <Button label={t.start} onPress={() => onDone(dueDateFromWeek(week))} />
+        <Text style={{ color: C.ink, fontWeight: '700', marginBottom: 8 }}>{x.whoAreYou}</Text>
+        <RolePicker role={role} onPick={setRole} />
+        {role === 'mother' && (
+          <>
+            <Text style={{ color: C.ink, fontWeight: '700', marginVertical: 8 }}>{t.question}</Text>
+            <WeekStepper week={week} setWeek={setWeek} />
+          </>
+        )}
+        {role && <Button label={role === 'mother' ? t.start : x.continue} onPress={() => onDone(role, role === 'mother' ? dueDateFromWeek(week) : null)} />}
       </Card>
       <ReviewBanner />
-    </View>
+    </ScrollView>
+  );
+}
+
+function Settings({ role, setRole, due, setDue, onClose }: { role: Role; setRole: (r: Role) => void; due: string | null; setDue: (d: string | null) => void; onClose: () => void }) {
+  const x = useX();
+  const t = useT();
+  const status = pregnancyStatus(due);
+  const [week, setWeek] = useState(status?.week ?? 12);
+  return (
+    <ScrollView contentContainerStyle={{ padding: 16 }}>
+      <H1>{x.settings}</H1>
+      <Card><LanguagePicker /></Card>
+      <Card>
+        <H2>{x.role}</H2>
+        <RolePicker role={role} onPick={setRole} />
+      </Card>
+      {role === 'mother' && (
+        <Card>
+          <H2>{t.home.changeDue}</H2>
+          <WeekStepper week={week} setWeek={setWeek} />
+          <Button label={x.save} kind="ghost" onPress={() => setDue(dueDateFromWeek(week))} />
+        </Card>
+      )}
+      <Button label={x.done} onPress={onClose} />
+    </ScrollView>
   );
 }
 
@@ -63,31 +129,56 @@ export default function App() {
 }
 
 function Main() {
-  const tabLabels = useT().tabs;
-  const [due, setDue, loaded] = usePersisted<string | null>('dueDate', null);
-  const [tab, setTab] = useState<TabId>('home');
+  const x = useX();
+  const [role, setRole, roleLoaded] = usePersisted<Role | null>('role', null);
+  const [due, setDue, dueLoaded] = usePersisted<string | null>('dueDate', null);
+  const [tab, setTab] = useState<string>('home');
+  const [settings, setSettings] = useState(false);
   const status = pregnancyStatus(due);
+
+  // Earlier versions had no role: a saved due date means a mother.
+  const effectiveRole: Role | null = role ?? (due ? 'mother' : null);
+  const worker = effectiveRole !== null && effectiveRole !== 'mother';
+  const tabs = worker ? WORKER_TABS : MOTHER_TABS;
+  const current = tabs.some((t) => t.id === tab) ? tab : tabs[0].id;
+
+  const ready = roleLoaded && dueLoaded;
+  const needsOnboarding = !effectiveRole || (effectiveRole === 'mother' && !status);
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg, paddingTop: Platform.OS === 'android' ? 32 : 0 }}>
       <StatusBar style="dark" />
       <View style={st.frame}>
-        {!loaded ? null : !status ? (
-          <Onboarding onDone={setDue} />
+        {!ready ? null : needsOnboarding ? (
+          <Onboarding onDone={(r, d) => { setRole(r); setDue(d); setTab(r === 'mother' ? 'home' : 'screen'); }} />
+        ) : settings ? (
+          <Settings role={effectiveRole!} setRole={(r) => { setRole(r); if (r === 'mother' && !status) setDue(dueDateFromWeek(12)); }} due={due} setDue={setDue} onClose={() => setSettings(false)} />
         ) : (
           <>
+            <View style={st.header}>
+              <Text style={{ fontWeight: '800', color: C.primary, fontSize: 16 }}>Bloom Smile</Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                <Chip label={`${ROLE_ICON[effectiveRole!]} ${x.roles[effectiveRole!]}`} onPress={() => setSettings(true)} />
+                <Pressable onPress={() => setSettings(true)} accessibilityRole="button" accessibilityLabel={x.settings} style={{ padding: 6 }}>
+                  <Text style={{ fontSize: 20 }}>⚙️</Text>
+                </Pressable>
+              </View>
+            </View>
             <View style={{ flex: 1 }}>
-              {tab === 'home' && <Home status={status} onEditDue={() => setDue(null)} />}
-              {tab === 'track' && <Track />}
-              {tab === 'remind' && <Remind />}
-              {tab === 'visits' && <Visits />}
-              {tab === 'learn' && <Learn />}
+              {current === 'home' && <Home status={status} onEditDue={() => setSettings(true)} />}
+              {current === 'check' && <CheckScreen />}
+              {current === 'facts' && <FactsScreen />}
+              {current === 'records' && <RecordsScreen />}
+              {current === 'remind' && <Remind />}
+              {current === 'screen' && <Screen onSaved={() => setTab('referrals')} />}
+              {current === 'referrals' && <Referrals />}
+              {current === 'teach' && <Home status={null} worker />}
             </View>
             <View style={st.tabbar}>
-              {TABS.map((t) => (
-                <Pressable key={t.id} onPress={() => setTab(t.id)} style={st.tab} accessibilityRole="tab" accessibilityState={{ selected: tab === t.id }}>
-                  <Text style={{ fontSize: 20, opacity: tab === t.id ? 1 : 0.5 }}>{t.icon}</Text>
-                  <Text style={{ fontSize: 11, color: tab === t.id ? C.primary : C.sub, fontWeight: tab === t.id ? '700' : '400' }}>{tabLabels[t.id]}</Text>
+              {tabs.map((t) => (
+                <Pressable key={t.id} onPress={() => setTab(t.id)} style={st.tab} accessibilityRole="tab" accessibilityState={{ selected: current === t.id }}>
+                  <Text style={{ fontSize: 20, opacity: current === t.id ? 1 : 0.5 }}>{t.icon}</Text>
+                  <Text numberOfLines={1} style={{ fontSize: 11, color: current === t.id ? C.primary : C.sub, fontWeight: current === t.id ? '700' : '400' }}>{x.tabs[t.id]}</Text>
                 </Pressable>
               ))}
             </View>
@@ -100,8 +191,10 @@ function Main() {
 
 const st = StyleSheet.create({
   frame: { flex: 1, width: '100%', maxWidth: 480, alignSelf: 'center' },
+  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, paddingTop: 8, borderBottomWidth: 1, borderColor: C.line, backgroundColor: '#fff' },
   tabbar: { flexDirection: 'row', borderTopWidth: 1, borderColor: C.line, backgroundColor: '#fff', paddingVertical: 8 },
-  tab: { flex: 1, alignItems: 'center' },
+  tab: { flex: 1, alignItems: 'center', paddingHorizontal: 2 },
+  role: { width: '47%', margin: '1.5%', padding: 12, borderRadius: 14, borderWidth: 1, borderColor: C.line, backgroundColor: '#fff', alignItems: 'center' },
   step: { width: 48, height: 48, borderRadius: 24, backgroundColor: C.primarySoft, alignItems: 'center', justifyContent: 'center' },
   stepT: { fontSize: 24, color: C.primary, fontWeight: '700' },
 });

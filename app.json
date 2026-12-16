@@ -25,7 +25,16 @@
       "output": "single"
     },
     "plugins": [
-      "expo-notifications"
+      "expo-notifications",
+      "expo-sharing",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Bloom Smile uses your photos so a health worker can attach a mouth photo to a dental referral.",
+          "cameraPermission": "Bloom Smile uses the camera so a health worker can take a mouth photo for a dental referral.",
+          "microphonePermission": false
+        }
+      ]
     ]
   }
 }

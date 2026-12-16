@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View, ViewStyle, Linking } from 'react-native';
+import { Pressable, StyleSheet, Text, TextInput, View, ViewStyle, Linking } from 'react-native';
 import { C, radius } from './theme';
 import { sourceById } from './content';
 import { LANGS, useLang, useT } from './i18n';
@@ -78,3 +78,40 @@ const s = StyleSheet.create({
   banner: { backgroundColor: C.primarySoft, padding: 10, borderRadius: 12, marginBottom: 12 },
   bannerText: { fontSize: 12, color: C.primary, lineHeight: 17 },
 });
+
+/** Segmented control: a row of chips where one is selected. */
+export function Seg<T extends string>({ value, options, onChange }: { value: T; options: { id: T; label: string }[]; onChange: (v: T) => void }) {
+  return (
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginBottom: 8 }}>
+      {options.map((o) => <Chip key={o.id} label={o.label} active={value === o.id} onPress={() => onChange(o.id)} />)}
+    </View>
+  );
+}
+
+/** Small coloured label naming the framework layer a feature belongs to. */
+export const LayerTag = ({ label, color }: { label: string; color: string }) => (
+  <Text style={{ alignSelf: 'flex-start', color, borderColor: color, borderWidth: 1, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2, fontSize: 11, fontWeight: '700', marginBottom: 6 }}>
+    {label}
+  </Text>
+);
+
+export const Field = ({ label, value, onChangeText, keyboardType, placeholder, multiline }: {
+  label: string; value: string; onChangeText: (s: string) => void; keyboardType?: 'default' | 'number-pad' | 'phone-pad' | 'decimal-pad' | 'email-address'; placeholder?: string; multiline?: boolean;
+}) => (
+  <View style={{ marginBottom: 8 }}>
+    <Text style={{ color: C.sub, fontSize: 13, marginBottom: 4 }}>{label}</Text>
+    <TextInput value={value} onChangeText={onChangeText} keyboardType={keyboardType} placeholder={placeholder} multiline={multiline}
+      accessibilityLabel={label}
+      style={{ borderWidth: 1, borderColor: C.line, borderRadius: 10, padding: 10, fontSize: 16, color: C.ink, backgroundColor: '#fff', minHeight: multiline ? 64 : undefined }} />
+  </View>
+);
+
+export const Check = ({ label, value, onChange }: { label: string; value: boolean; onChange: (v: boolean) => void }) => (
+  <Pressable onPress={() => onChange(!value)} accessibilityRole="checkbox" accessibilityState={{ checked: value }} style={{ flexDirection: 'row', alignItems: 'flex-start', marginBottom: 8 }}>
+    <View style={{ width: 22, height: 22, borderRadius: 5, borderWidth: 2, borderColor: C.teal, backgroundColor: value ? C.teal : '#fff', marginRight: 10, marginTop: 1 }} />
+    <Text style={{ color: C.ink, flex: 1, fontSize: 15 }}>{label}</Text>
+  </Pressable>
+);
+
+// Framework layer colours, matching the "One App, One System" chart.
+export const LAYER = { prevention: '#2F6FB0', promotion: '#1E9C88', early: '#4E9A2A', uhc: '#A8840E' };
