@@ -4,11 +4,14 @@ import { usePersisted, todayKey } from '../storage';
 import { Card, Chip, H1, H2, P } from '../ui';
 import { C } from '../theme';
 import { RED_FLAGS } from '../content';
+import { fill, useT, useTx } from '../i18n';
 
 type Entry = { bleeding: 0 | 1 | 2; swelling: boolean; sensitivity: boolean; pain: 0 | 1 | 2 | 3; vomited: boolean; brushedAM: boolean; brushedPM: boolean; flossed: boolean };
 const EMPTY: Entry = { bleeding: 0, swelling: false, sensitivity: false, pain: 0, vomited: false, brushedAM: false, brushedPM: false, flossed: false };
 
 export default function Track() {
+  const t = useT().track;
+  const tx = useTx();
   const [log, setLog] = usePersisted<Record<string, Entry>>('log', {});
   const key = todayKey();
   const e = log[key] ?? EMPTY;
@@ -26,45 +29,45 @@ export default function Track() {
 
   return (
     <ScrollView contentContainerStyle={{ padding: 16 }}>
-      <H1>Today</H1>
-      <P style={{ marginBottom: 12 }}>A 20-second check-in. Your log stays on this phone.</P>
+      <H1>{t.title}</H1>
+      <P style={{ marginBottom: 12 }}>{t.intro}</P>
 
       <Card>
-        <H2>Habits</H2>
+        <H2>{t.habits}</H2>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
-          <Chip label="Brushed morning" active={e.brushedAM} color={C.teal} onPress={() => set({ brushedAM: !e.brushedAM })} />
-          <Chip label="Brushed night" active={e.brushedPM} color={C.teal} onPress={() => set({ brushedPM: !e.brushedPM })} />
-          <Chip label="Flossed" active={e.flossed} color={C.teal} onPress={() => set({ flossed: !e.flossed })} />
+          <Chip label={t.brushedAM} active={e.brushedAM} color={C.teal} onPress={() => set({ brushedAM: !e.brushedAM })} />
+          <Chip label={t.brushedPM} active={e.brushedPM} color={C.teal} onPress={() => set({ brushedPM: !e.brushedPM })} />
+          <Chip label={t.flossed} active={e.flossed} color={C.teal} onPress={() => set({ flossed: !e.flossed })} />
         </View>
       </Card>
 
       <Card>
-        <H2>Gum bleeding</H2>
+        <H2>{t.bleeding}</H2>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
-          {(['None', 'A little', 'A lot'] as const).map((l, i) => <Chip key={l} label={l} active={e.bleeding === i} onPress={() => set({ bleeding: i as 0 | 1 | 2 })} />)}
+          {t.bleedingLevels.map((l, i) => <Chip key={l} label={l} active={e.bleeding === i} onPress={() => set({ bleeding: i as 0 | 1 | 2 })} />)}
         </View>
-        <H2>Tooth or gum pain</H2>
+        <H2>{t.pain}</H2>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
-          {(['None', 'Mild', 'Moderate', 'Severe'] as const).map((l, i) => <Chip key={l} label={l} active={e.pain === i} onPress={() => set({ pain: i as 0 | 1 | 2 | 3 })} />)}
+          {t.painLevels.map((l, i) => <Chip key={l} label={l} active={e.pain === i} onPress={() => set({ pain: i as 0 | 1 | 2 | 3 })} />)}
         </View>
-        <H2>Anything else?</H2>
+        <H2>{t.other}</H2>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
-          <Chip label="Swelling" active={e.swelling} onPress={() => set({ swelling: !e.swelling })} />
-          <Chip label="Sensitive teeth" active={e.sensitivity} onPress={() => set({ sensitivity: !e.sensitivity })} />
-          <Chip label="Vomited today" active={e.vomited} onPress={() => set({ vomited: !e.vomited })} />
+          <Chip label={t.swelling} active={e.swelling} onPress={() => set({ swelling: !e.swelling })} />
+          <Chip label={t.sensitivity} active={e.sensitivity} onPress={() => set({ sensitivity: !e.sensitivity })} />
+          <Chip label={t.vomited} active={e.vomited} onPress={() => set({ vomited: !e.vomited })} />
         </View>
-        {e.vomited && <P style={{ marginTop: 4 }}>Tip: rinse with water or baking soda in water, then wait about 30 minutes before brushing.</P>}
+        {e.vomited && <P style={{ marginTop: 4 }}>{t.vomitTip}</P>}
       </Card>
 
       {alert && (
         <Card style={{ backgroundColor: C.warnSoft, borderColor: C.warn }}>
-          <H2>Please contact your dentist today</H2>
-          {RED_FLAGS.map((r) => <Text key={r} style={{ color: C.warn, marginBottom: 2 }}>• {r}</Text>)}
+          <H2>{t.alertTitle}</H2>
+          {RED_FLAGS.map((r) => <Text key={r.en} style={{ color: C.warn, marginBottom: 2 }}>• {tx(r)}</Text>)}
         </Card>
       )}
 
       <Card>
-        <H2>Last 14 days</H2>
+        <H2>{t.last14}</H2>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', height: 70 }}>
           {days.map((d) => {
             const x = log[d.k];
@@ -78,8 +81,8 @@ export default function Track() {
             );
           })}
         </View>
-        <P style={{ marginTop: 8 }}>Bleeding on {bleedDays} of {recent.length} logged days · brushing streak {streak} {streak === 1 ? 'day' : 'days'}</P>
-        {bleedDays >= 5 && <P style={{ color: C.warn, marginTop: 4 }}>Bleeding most days? Mention it at your next dental visit — a cleaning usually helps.</P>}
+        <P style={{ marginTop: 8 }}>{fill(t.summary, { bleed: bleedDays, logged: recent.length, streak })}</P>
+        {bleedDays >= 5 && <P style={{ color: C.warn, marginTop: 4 }}>{t.bleedingOften}</P>}
       </Card>
     </ScrollView>
   );

@@ -11,11 +11,19 @@ Expo (React Native + TypeScript) app for iOS, Android and web.
 
 All data stays on the device (AsyncStorage). No accounts, no backend.
 
+## Languages
+English, Malayalam (മലയാളം) and Hindi (हिन्दी). The app follows the phone's language on first launch, and users can switch any time from the picker on the first screen and the Tips tab.
+- UI strings: `src/strings.ts`
+- Health content: `src/content.ts` (each text has `en`, `ml`, `hi`)
+- **Malayalam and Hindi are draft translations and need review by native speakers** (ideally a dentist or health worker who speaks the language).
+
 ## Run
 ```
 npm install
 npx expo start        # scan the QR code with Expo Go
 npx expo start --web  # browser
+npx tsc --noEmit      # typecheck
+npx eslint .          # lint
 ```
 
 ## Medical content
