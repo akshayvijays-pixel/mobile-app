@@ -13,6 +13,11 @@ export const SOURCES: Source[] = [
   { id: 'aliabadi2022', cite: 'Aliabadi T et al. Antibiotic use in endodontic treatment during pregnancy: a narrative review. Eur J Transl Myol. 2022;32(4).', doi: '10.4081/ejtm.2022.10813' },
   { id: 'montoya2024', cite: 'Montoya-Carralero JM et al. Relationship between periodontal disease and preterm birth: systematic review and meta-analysis. Med Oral Patol Oral Cir Bucal. 2024;29(6):e857-e865.', doi: '10.4317/medoral.26830' },
   { id: 'xu2025', cite: 'Xu B et al. Role of periodontal treatment in pregnancy gingivitis and adverse outcomes: systematic review and meta-analysis. J Matern Fetal Neonatal Med. 2025;38(1):2416595.', doi: '10.1080/14767058.2024.2416595' },
+  { id: 'xiao2019', cite: 'Xiao J et al. Prenatal oral health care and early childhood caries prevention: a systematic review and meta-analysis. Caries Res. 2019;53(4):411-421.', doi: '10.1159/000495187' },
+  { id: 'gomersall2024', cite: 'Gomersall JC et al. Interventions with pregnant women, new mothers and other primary caregivers for preventing early childhood caries. Cochrane Database Syst Rev. 2024;5:CD012155.', doi: '10.1002/14651858.CD012155.pub3' },
+  { id: 'branger2019', cite: 'Branger B et al. Breastfeeding and early childhood caries: review of the literature, recommendations, and prevention. Arch Pediatr. 2019;26(8):497-503.', doi: '10.1016/j.arcped.2019.10.004' },
+  { id: 'holve2021', cite: 'Holve S et al. Early childhood caries in Indigenous communities (AAP / CPS policy statement). Pediatrics. 2021;147(6).', doi: '10.1542/peds.2021-051481' },
+  { id: 'fdi2024', cite: 'FDI World Dental Federation. Perinatal and infant oral health care (policy statement). Int Dent J. 2024;74(1):167-168.', doi: '10.1016/j.identj.2023.10.009' },
   { id: 'jawed2025', cite: 'Jawed STM et al. Understanding the link between hormonal changes and gingival health in women: a review. Cureus. 2025;17(6):e85270.', doi: '10.7759/cureus.85270' },
 ];
 

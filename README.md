@@ -2,19 +2,30 @@
 
 Expo (React Native + TypeScript) app for iOS, Android and web.
 
-## Features
-- **Tips**: trimester-by-trimester oral care tips, based on the week of pregnancy entered at start.
-- **Track**: daily log of brushing, flossing, gum bleeding, pain, swelling, sensitivity, vomiting; 14-day chart; red-flag alert.
-- **Remind**: daily brushing / flossing / logging reminders (local notifications on iOS & Android).
-- **Visits**: suggested dental visit plan, appointment list, questions to ask the dentist.
-- **Safety**: FAQ and myth-busting with PubMed references, plus "get care today" warning signs.
+## Features ("One app, one system")
+On first launch the user picks a language and a role: **pregnant woman**, **ASHA worker**, **doctor** or **dentist**. Change either later from ⚙️.
 
-All data stays on the device (AsyncStorage). No accounts, no backend.
+**Pregnant woman** tabs: Home, Check, Facts, Records, Remind.
+**Health worker** (ASHA / doctor / dentist) tabs: Screen, Referrals, Teach, Facts.
+
+| Layer | What is in the app |
+|---|---|
+| Prevention | Daily reminders (Remind); diet tips (Home → Diet); myth-busting facts and a true/false quiz (Facts) |
+| Promotion | Self-screening questions in English, Malayalam or Hindi with read-aloud (Check → Self-check); baby feeding, mouth cleaning and first dental visit guidance (Home → Baby care) |
+| Early intervention | Symptom checker that says "home care", "see a dentist soon" or "get care today" (Check → Symptoms); ASHA screening form with mouth photo (with consent) and referral (Screen, Referrals) |
+| UHC link | ABHA number / address, MCP card and RCH numbers, ANC visit record (Records) |
+
+Also kept from the MVP: trimester tips, daily gum/habit log with chart, dental visit plan and appointment list.
+
+**Limits of this version**
+- ABHA, MCP card and ANC details are typed in by hand and stored on the phone only. The app is not connected to ABDM / ABHA and does not verify the number.
+- There is no server. ASHA referrals are saved on the worker's phone and sent with the phone's share sheet (WhatsApp, SMS, etc.) as a text slip, plus the photo if one was taken.
+- All data stays on the device (AsyncStorage). No accounts, no backend.
 
 ## Languages
-English, Malayalam (മലയാളം) and Hindi (हिन्दी). The app follows the phone's language on first launch, and users can switch any time from the picker on the first screen and the Tips tab.
-- UI strings: `src/strings.ts`
-- Health content: `src/content.ts` (each text has `en`, `ml`, `hi`)
+English, Malayalam (മലയാളം) and Hindi (हिन्दी). The app follows the phone's language on first launch, and users can switch any time from the first screen or ⚙️ Settings.
+- UI strings: `src/strings.ts` and `src/strings-extra.ts`
+- Health content: `src/content.ts` and `src/care.ts` (each text has `en`, `ml`, `hi`)
 - **Malayalam and Hindi are draft translations and need review by native speakers** (ideally a dentist or health worker who speaks the language).
 
 ## Run
@@ -27,5 +38,5 @@ npx eslint .          # lint
 ```
 
 ## Medical content
-All health content lives in `src/content.ts`, each item tagged with its sources.
+All health content lives in `src/content.ts` and `src/care.ts` (diet, baby care, screening questions, symptoms, quiz), each item tagged with its sources. The screening and symptom checker are simple rule-based guides, not a diagnosis.
 **It is a draft and must be reviewed by a dentist / obstetric clinician before release.**

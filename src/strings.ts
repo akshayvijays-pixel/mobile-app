@@ -6,7 +6,6 @@ const en = {
   tabs: { home: 'Tips', track: 'Track', remind: 'Remind', visits: 'Visits', learn: 'Safety' },
   reviewBanner: 'Draft content pending clinical review. This app gives general information and does not replace advice from your dentist, midwife or doctor.',
   translationNote: '',
-  source: 'Source: ',
   language: 'Language',
   onboarding: {
     welcome: 'Welcome to Bloom Smile',
@@ -74,7 +73,6 @@ const en = {
     intro: 'Common questions and myths, answered from published research.',
     myth: 'MYTH',
     redFlags: 'Get care the same day if you have',
-    refs: 'References (via PubMed)',
   },
 };
 
@@ -85,7 +83,6 @@ const ml: Strings = {
   tabs: { home: 'നുറുങ്ങുകൾ', track: 'രേഖപ്പെടുത്തുക', remind: 'ഓർമ്മപ്പെടുത്തൽ', visits: 'സന്ദർശനം', learn: 'സുരക്ഷ' },
   reviewBanner: 'ഈ ഉള്ളടക്കം ഡോക്ടർമാരുടെ പരിശോധനയ്ക്ക് കാത്തിരിക്കുന്ന കരടാണ്. ഈ ആപ്പ് പൊതുവായ വിവരങ്ങൾ മാത്രമാണ് നൽകുന്നത്; നിങ്ങളുടെ ദന്തഡോക്ടർ, മിഡ്‌വൈഫ് അല്ലെങ്കിൽ ഡോക്ടറുടെ ഉപദേശത്തിന് പകരമല്ല.',
   translationNote: 'മലയാള പരിഭാഷ മലയാളം സംസാരിക്കുന്നവർ പരിശോധിക്കേണ്ടതുണ്ട്.',
-  source: 'ഉറവിടം: ',
   language: 'ഭാഷ',
   onboarding: {
     welcome: 'Bloom Smile-ലേക്ക് സ്വാഗതം',
@@ -153,7 +150,6 @@ const ml: Strings = {
     intro: 'സാധാരണ ചോദ്യങ്ങളും തെറ്റിദ്ധാരണകളും, പ്രസിദ്ധീകരിച്ച ഗവേഷണത്തിന്റെ അടിസ്ഥാനത്തിൽ മറുപടി.',
     myth: 'തെറ്റിദ്ധാരണ',
     redFlags: 'ഇവയുണ്ടെങ്കിൽ അന്നുതന്നെ ചികിത്സ തേടുക',
-    refs: 'അവലംബങ്ങൾ (PubMed)',
   },
 };
 
@@ -162,7 +158,6 @@ const hi: Strings = {
   tabs: { home: 'सुझाव', track: 'रिकॉर्ड', remind: 'रिमाइंडर', visits: 'विज़िट', learn: 'सुरक्षा' },
   reviewBanner: 'यह सामग्री मसौदा है और चिकित्सकीय समीक्षा के लिए लंबित है। यह ऐप सामान्य जानकारी देता है और आपके दंत चिकित्सक, दाई या डॉक्टर की सलाह का विकल्प नहीं है।',
   translationNote: 'हिन्दी अनुवाद की समीक्षा हिन्दी भाषियों द्वारा की जानी बाकी है।',
-  source: 'स्रोत: ',
   language: 'भाषा',
   onboarding: {
     welcome: 'Bloom Smile में आपका स्वागत है',
@@ -230,7 +225,6 @@ const hi: Strings = {
     intro: 'आम सवाल और भ्रांतियाँ, प्रकाशित शोध के आधार पर जवाब।',
     myth: 'भ्रांति',
     redFlags: 'इनमें से कुछ हो तो उसी दिन इलाज लें',
-    refs: 'संदर्भ (PubMed से)',
   },
 };
 
