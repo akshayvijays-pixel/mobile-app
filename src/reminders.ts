@@ -21,14 +21,14 @@ if (remindersSupported) {
 }
 
 // Re-schedules all enabled reminders as daily local notifications.
-export async function syncReminders(list: Reminder[]): Promise<'ok' | 'denied' | 'unsupported'> {
+export async function syncReminders(list: Reminder[], labels: Record<string, string>, title: string): Promise<'ok' | 'denied' | 'unsupported'> {
   if (!remindersSupported) return 'unsupported';
   const perm = await Notifications.requestPermissionsAsync();
   if (!perm.granted) return 'denied';
   await Notifications.cancelAllScheduledNotificationsAsync();
   for (const r of list.filter((x) => x.on)) {
     await Notifications.scheduleNotificationAsync({
-      content: { title: 'Bloom Smile', body: r.label },
+      content: { title, body: labels[r.id] ?? r.label },
       trigger: { type: Notifications.SchedulableTriggerInputTypes.DAILY, hour: r.hour, minute: r.minute },
     });
   }
