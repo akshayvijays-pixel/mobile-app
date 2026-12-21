@@ -7,7 +7,7 @@ On first launch the user picks a language and a role: **pregnant woman**, **ASHA
 
 **Pregnant woman** tabs: Home, Check, Facts, Records, Remind.
 **ASHA worker** tabs: Screen, Referrals, Teach, Facts.
-**Dentist** tabs: Screen, Referrals, Teach. The dentist's Screen form asks about the woman's medical history (diabetes, BP, heart, anaemia, bleeding/blood thinners, allergies, epilepsy, infections, high-risk pregnancy, tobacco, etc.) instead of the oral screening questions, then the same photo and referral steps.
+**Dentist** tabs: OPD form, OPD records, Teach. The OPD form is a dental OPD record for pregnant patients in 9 sections: patient details (with trimester from weeks), chief complaint and pain score, medical history (yes/no conditions with alerts, medicines, allergies, BP), dental history, clinical examination (gingiva, bleeding on probing, plaque, caries by FDI tooth number, erosion), diagnosis, treatment plan (2nd trimester / after delivery / urgent, X-ray with lead apron, pregnancy-safe medicines), advice and follow-up, and sign-off with an optional photo (with consent). Records are saved on the phone (key `opd`) and shared as text. Draft format: a dentist should review it.
 
 | Layer | What is in the app |
 |---|---|
