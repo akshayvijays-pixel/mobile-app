@@ -10,6 +10,7 @@ import Quiz from './Quiz';
 import Visits from './Visits';
 import HealthIds from './HealthIds';
 import Anc from './Anc';
+import DentalHistory from './DentalHistory';
 
 /** A fixed segment bar on top with one scrolling section below. */
 function Sectioned<T extends string>({ options, render }: { options: { id: T; label: string }[]; render: (id: T) => React.ReactNode }) {
@@ -50,13 +51,13 @@ export function FactsScreen() {
   );
 }
 
-/** Dental visits, ABHA / MCP IDs and ANC records. */
+/** Dental history, dental visits, ABHA / MCP IDs and ANC records. */
 export function RecordsScreen() {
   const x = useX();
   return (
     <Sectioned
-      options={[{ id: 'visits', label: x.recordsSeg.visits }, { id: 'ids', label: x.recordsSeg.ids }, { id: 'anc', label: x.recordsSeg.anc }]}
-      render={(id) => id === 'visits' ? <Visits /> : id === 'ids' ? <Scroll><HealthIds /></Scroll> : <Scroll><Anc /></Scroll>}
+      options={[{ id: 'dental', label: x.recordsSeg.dental }, { id: 'visits', label: x.recordsSeg.visits }, { id: 'ids', label: x.recordsSeg.ids }, { id: 'anc', label: x.recordsSeg.anc }]}
+      render={(id) => id === 'dental' ? <Scroll><DentalHistory /></Scroll> : id === 'visits' ? <Visits /> : id === 'ids' ? <Scroll><HealthIds /></Scroll> : <Scroll><Anc /></Scroll>}
     />
   );
 }
