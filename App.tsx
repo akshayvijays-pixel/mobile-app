@@ -11,9 +11,9 @@ import Screen from './src/screens/Screen';
 import Referrals from './src/screens/Referrals';
 import { CheckScreen, FactsScreen, RecordsScreen } from './src/screens/Sections';
 
-export type Role = 'mother' | 'asha' | 'doctor' | 'dentist';
-const ROLES: Role[] = ['mother', 'asha', 'doctor', 'dentist'];
-const ROLE_ICON: Record<Role, string> = { mother: '🤰', asha: '👩🏽‍⚕️', doctor: '🩺', dentist: '🦷' };
+export type Role = 'mother' | 'asha' | 'dentist';
+const ROLES: Role[] = ['mother', 'asha', 'dentist'];
+const ROLE_ICON: Record<Role, string> = { mother: '🤰', asha: '👩🏽‍⚕️', dentist: '🦷' };
 
 // Tabs follow the "One App, One System" layers: learn (prevention/promotion),
 // check (promotion/early intervention), records (UHC link).
@@ -30,6 +30,8 @@ const WORKER_TABS = [
   { id: 'teach', icon: '🌸' },
   { id: 'facts', icon: '🛡️' },
 ] as const;
+// Dentists don't need the Facts tab.
+const DENTIST_TABS = WORKER_TABS.filter((t) => t.id !== 'facts');
 
 // First launch: follow the phone's language if it is Malayalam or Hindi.
 function deviceLang(): Lang {
@@ -130,16 +132,18 @@ export default function App() {
 
 function Main() {
   const x = useX();
-  const [role, setRole, roleLoaded] = usePersisted<Role | null>('role', null);
+  const [role, setRole, roleLoaded] = usePersisted<string | null>('role', null);
   const [due, setDue, dueLoaded] = usePersisted<string | null>('dueDate', null);
   const [tab, setTab] = useState<string>('home');
   const [settings, setSettings] = useState(false);
   const status = pregnancyStatus(due);
 
   // Earlier versions had no role: a saved due date means a mother.
-  const effectiveRole: Role | null = role ?? (due ? 'mother' : null);
+  // The Doctor role was removed: anyone saved as one picks a role again.
+  const savedRole: Role | null = role && (ROLES as string[]).includes(role) ? (role as Role) : null;
+  const effectiveRole: Role | null = savedRole ?? (!role && due ? 'mother' : null);
   const worker = effectiveRole !== null && effectiveRole !== 'mother';
-  const tabs = worker ? WORKER_TABS : MOTHER_TABS;
+  const tabs = effectiveRole === 'dentist' ? DENTIST_TABS : worker ? WORKER_TABS : MOTHER_TABS;
   const current = tabs.some((t) => t.id === tab) ? tab : tabs[0].id;
 
   const ready = roleLoaded && dueLoaded;
@@ -170,7 +174,7 @@ function Main() {
               {current === 'facts' && <FactsScreen />}
               {current === 'records' && <RecordsScreen />}
               {current === 'remind' && <Remind />}
-              {current === 'screen' && <Screen onSaved={() => setTab('referrals')} />}
+              {current === 'screen' && <Screen history={effectiveRole === 'dentist'} onSaved={() => setTab('referrals')} />}
               {current === 'referrals' && <Referrals />}
               {current === 'teach' && <Home status={null} worker />}
             </View>
