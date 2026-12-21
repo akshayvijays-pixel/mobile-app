@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import type { Session } from '@supabase/supabase-js';
 import { Platform, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { usePersisted, pregnancyStatus, dueDateFromWeek } from './src/storage';
@@ -6,6 +7,8 @@ import { C } from './src/theme';
 import { Button, Card, Chip, H1, H2, LanguagePicker, P, ReviewBanner } from './src/ui';
 import { Lang, LangProvider, useT, useX } from './src/i18n';
 import Home from './src/screens/Home';
+import Auth from './src/screens/Auth';
+import { supabase } from './src/supabase';
 import Remind from './src/screens/Remind';
 import Screen from './src/screens/Screen';
 import Referrals from './src/screens/Referrals';
@@ -96,7 +99,21 @@ function Onboarding({ onDone }: { onDone: (role: Role, due: string | null) => vo
   );
 }
 
-function Settings({ role, setRole, due, setDue, onClose }: { role: Role; setRole: (r: Role) => void; due: string | null; setDue: (d: string | null) => void; onClose: () => void }) {
+function Account({ session, onLogin }: { session: Session | null; onLogin: () => void }) {
+  const a = useX().auth;
+  if (!supabase) return null;
+  return (
+    <Card>
+      <H2>{a.title}</H2>
+      <P>{session ? `${a.signedInAs} ${session.user.email ?? ''}` : a.notSignedIn}</P>
+      {session
+        ? <Button label={a.logout} kind="ghost" onPress={() => { supabase?.auth.signOut().catch(() => {}); }} />
+        : <Button label={`${a.login} / ${a.signup}`} kind="ghost" onPress={onLogin} />}
+    </Card>
+  );
+}
+
+function Settings({ role, setRole, due, setDue, onClose, session, onLogin }: { role: Role; setRole: (r: Role) => void; due: string | null; setDue: (d: string | null) => void; onClose: () => void; session: Session | null; onLogin: () => void }) {
   const x = useX();
   const t = useT();
   const status = pregnancyStatus(due);
@@ -104,6 +121,7 @@ function Settings({ role, setRole, due, setDue, onClose }: { role: Role; setRole
   return (
     <ScrollView contentContainerStyle={{ padding: 16 }}>
       <H1>{x.settings}</H1>
+      <Account session={session} onLogin={onLogin} />
       <Card><LanguagePicker /></Card>
       <Card>
         <H2>{x.role}</H2>
@@ -136,6 +154,16 @@ function Main() {
   const [due, setDue, dueLoaded] = usePersisted<string | null>('dueDate', null);
   const [tab, setTab] = useState<string>('home');
   const [settings, setSettings] = useState(false);
+  // Accounts (Supabase): log in, sign up, or continue without an account.
+  const [session, setSession] = useState<Session | null>(null);
+  const [authLoaded, setAuthLoaded] = useState(!supabase);
+  const [skipAuth, setSkipAuth, skipLoaded] = usePersisted<boolean>('authSkipped', false);
+  useEffect(() => {
+    if (!supabase) return;
+    supabase.auth.getSession().then(({ data }) => { setSession(data.session); setAuthLoaded(true); }).catch(() => setAuthLoaded(true));
+    const { data } = supabase.auth.onAuthStateChange((_e, s) => setSession(s));
+    return () => data.subscription.unsubscribe();
+  }, []);
   const status = pregnancyStatus(due);
 
   // Earlier versions had no role: a saved due date means a mother.
@@ -146,17 +174,20 @@ function Main() {
   const tabs = effectiveRole === 'dentist' ? DENTIST_TABS : worker ? WORKER_TABS : MOTHER_TABS;
   const current = tabs.some((t) => t.id === tab) ? tab : tabs[0].id;
 
-  const ready = roleLoaded && dueLoaded;
+  const ready = roleLoaded && dueLoaded && authLoaded && skipLoaded;
+  const needsAuth = !!supabase && !session && !skipAuth;
   const needsOnboarding = !effectiveRole || (effectiveRole === 'mother' && !status);
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg, paddingTop: Platform.OS === 'android' ? 32 : 0 }}>
       <StatusBar style="dark" />
       <View style={st.frame}>
-        {!ready ? null : needsOnboarding ? (
+        {!ready ? null : needsAuth ? (
+          <Auth onSkip={() => setSkipAuth(true)} />
+        ) : needsOnboarding ? (
           <Onboarding onDone={(r, d) => { setRole(r); setDue(d); setTab(r === 'mother' ? 'home' : 'screen'); }} />
         ) : settings ? (
-          <Settings role={effectiveRole!} setRole={(r) => { setRole(r); if (r === 'mother' && !status) setDue(dueDateFromWeek(12)); }} due={due} setDue={setDue} onClose={() => setSettings(false)} />
+          <Settings role={effectiveRole!} setRole={(r) => { setRole(r); if (r === 'mother' && !status) setDue(dueDateFromWeek(12)); }} due={due} setDue={setDue} onClose={() => setSettings(false)} session={session} onLogin={() => { setSkipAuth(false); setSettings(false); }} />
         ) : (
           <>
             <View style={st.header}>

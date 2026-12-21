@@ -75,12 +75,14 @@ export const LayerTag = ({ label, color }: { label: string; color: string }) => 
   </Text>
 );
 
-export const Field = ({ label, value, onChangeText, keyboardType, placeholder, multiline }: {
-  label: string; value: string; onChangeText: (s: string) => void; keyboardType?: 'default' | 'number-pad' | 'phone-pad' | 'decimal-pad' | 'email-address'; placeholder?: string; multiline?: boolean;
+export const Field = ({ label, value, onChangeText, keyboardType, placeholder, multiline, secure }: {
+  label: string; value: string; onChangeText: (s: string) => void; keyboardType?: 'default' | 'number-pad' | 'phone-pad' | 'decimal-pad' | 'email-address'; placeholder?: string; multiline?: boolean; secure?: boolean;
 }) => (
   <View style={{ marginBottom: 8 }}>
     <Text style={{ color: C.sub, fontSize: 13, marginBottom: 4 }}>{label}</Text>
     <TextInput value={value} onChangeText={onChangeText} keyboardType={keyboardType} placeholder={placeholder} multiline={multiline}
+      secureTextEntry={secure} autoCapitalize={secure || keyboardType === 'email-address' ? 'none' : undefined}
+      autoCorrect={secure || keyboardType === 'email-address' ? false : undefined}
       accessibilityLabel={label}
       style={{ borderWidth: 1, borderColor: C.line, borderRadius: 10, padding: 10, fontSize: 16, color: C.ink, backgroundColor: '#fff', minHeight: multiline ? 64 : undefined }} />
   </View>
