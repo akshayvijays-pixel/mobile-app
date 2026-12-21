@@ -1,13 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
-import { Platform, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Linking, Platform, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { usePersisted, pregnancyStatus, dueDateFromWeek } from './src/storage';
 import { C } from './src/theme';
 import { Button, Card, Chip, H1, H2, LanguagePicker, P, ReviewBanner } from './src/ui';
 import { Lang, LangProvider, useT, useX } from './src/i18n';
 import Home from './src/screens/Home';
-import Auth from './src/screens/Auth';
+import Auth, { NewPassword } from './src/screens/Auth';
+import { handleAuthUrl } from './src/authLinks';
 import { supabase } from './src/supabase';
 import Remind from './src/screens/Remind';
 import Screen from './src/screens/Screen';
@@ -175,6 +176,23 @@ function Main() {
     return () => data.subscription.unsubscribe();
   }, []);
 
+  // Links from Supabase emails (confirm sign-up, reset password) open the app and sign in.
+  const [recovery, setRecovery] = useState(false);
+  const [linkError, setLinkError] = useState(false);
+  useEffect(() => {
+    if (!supabase) return;
+    const onUrl = (url?: string | null) => handleAuthUrl(url ?? null).then((r) => {
+      if (!r) return;
+      if (r.kind === 'error') { setLinkError(true); setSkipAuth(false); }
+      if (r.kind === 'recovery') setRecovery(true);
+      if (Platform.OS === 'web' && typeof window !== 'undefined') window.history.replaceState(null, '', window.location.pathname);
+    }).catch(() => {});
+    const initial = Platform.OS === 'web' && typeof window !== 'undefined' ? Promise.resolve(window.location.href) : Linking.getInitialURL();
+    initial.then(onUrl).catch(() => {});
+    const sub = Linking.addEventListener('url', ({ url }) => { onUrl(url); });
+    return () => sub.remove();
+  }, []);
+
   // Role and due date are kept with the account, so logging in (on any phone) goes straight to the right screens.
   const saveToAccount = (patch: { role?: string | null; dueDate?: string | null }) => {
     if (supabase && session) supabase.auth.updateUser({ data: patch }).catch(() => {});
@@ -225,8 +243,10 @@ function Main() {
     <SafeAreaView style={{ flex: 1, backgroundColor: C.bg, paddingTop: Platform.OS === 'android' ? 32 : 0 }}>
       <StatusBar style="dark" />
       <View style={st.frame}>
-        {!ready ? null : needsAuth ? (
-          <Auth onSkip={() => setSkipAuth(true)} />
+        {!ready ? null : recovery && session ? (
+          <NewPassword onDone={() => setRecovery(false)} />
+        ) : needsAuth ? (
+          <Auth key={linkError ? 'link-error' : 'auth'} linkError={linkError} onSkip={() => setSkipAuth(true)} />
         ) : needsConsent ? (
           <ConsentScreen onDecline={() => { setDeclined(session!.user.id); setAskConsent(false); }} />
         ) : needsOnboarding ? (
