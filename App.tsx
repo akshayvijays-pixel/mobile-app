@@ -12,6 +12,8 @@ import { supabase } from './src/supabase';
 import Remind from './src/screens/Remind';
 import Screen from './src/screens/Screen';
 import Referrals from './src/screens/Referrals';
+import OpdForm from './src/screens/OpdForm';
+import OpdList from './src/screens/OpdList';
 import { CheckScreen, FactsScreen, RecordsScreen } from './src/screens/Sections';
 
 export type Role = 'mother' | 'asha' | 'dentist';
@@ -33,8 +35,12 @@ const WORKER_TABS = [
   { id: 'teach', icon: '🌸' },
   { id: 'facts', icon: '🛡️' },
 ] as const;
-// Dentists don't need the Facts tab.
-const DENTIST_TABS = WORKER_TABS.filter((t) => t.id !== 'facts');
+// Dentists get the OPD record form and their saved OPD records (no Facts tab).
+const DENTIST_TABS = [
+  { id: 'opd', icon: '📝' },
+  { id: 'opdList', icon: '🗂️' },
+  { id: 'teach', icon: '🌸' },
+] as const;
 
 // First launch: follow the phone's language if it is Malayalam or Hindi.
 function deviceLang(): Lang {
@@ -226,8 +232,10 @@ function Main() {
               {current === 'facts' && <FactsScreen />}
               {current === 'records' && <RecordsScreen />}
               {current === 'remind' && <Remind />}
-              {current === 'screen' && <Screen history={effectiveRole === 'dentist'} onSaved={() => setTab('referrals')} />}
+              {current === 'screen' && <Screen onSaved={() => setTab('referrals')} />}
               {current === 'referrals' && <Referrals />}
+              {current === 'opd' && <OpdForm onSaved={() => setTab('opdList')} />}
+              {current === 'opdList' && <OpdList />}
               {current === 'teach' && <Home status={null} worker />}
             </View>
             <View style={st.tabbar}>
