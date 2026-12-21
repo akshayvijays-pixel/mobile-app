@@ -3,10 +3,11 @@
 Expo (React Native + TypeScript) app for iOS, Android and web.
 
 ## Features ("One app, one system")
-On first launch the user picks a language and a role: **pregnant woman**, **ASHA worker**, **doctor** or **dentist**. Change either later from ⚙️.
+On first launch the user picks a language and a role: **pregnant woman**, **ASHA worker** or **dentist**. Change either later from ⚙️.
 
 **Pregnant woman** tabs: Home, Check, Facts, Records, Remind.
-**Health worker** (ASHA / doctor / dentist) tabs: Screen, Referrals, Teach, Facts.
+**ASHA worker** tabs: Screen, Referrals, Teach, Facts.
+**Dentist** tabs: Screen, Referrals, Teach. The dentist's Screen form asks about the woman's medical history (diabetes, BP, heart, anaemia, bleeding/blood thinners, allergies, epilepsy, infections, high-risk pregnancy, tobacco, etc.) instead of the oral screening questions, then the same photo and referral steps.
 
 | Layer | What is in the app |
 |---|---|

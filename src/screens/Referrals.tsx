@@ -1,7 +1,7 @@
 import React from 'react';
 import { Image, Platform, ScrollView, Share, Text, View } from 'react-native';
 import * as Sharing from 'expo-sharing';
-import { RISK_TEXT, Risk, SCREEN_QS } from '../care';
+import { HISTORY_QS, RISK_TEXT, Risk, SCREEN_QS } from '../care';
 import { Button, Card, Chip, H1, H2, LAYER, LayerTag, P } from '../ui';
 import { useTx, useX } from '../i18n';
 import { usePersisted } from '../storage';
@@ -11,6 +11,7 @@ import { C } from '../theme';
 export type Referral = {
   id: string; date: string; name: string; age: string; weeks: string; phone: string; village: string; abha: string; notes: string;
   yes: string[]; risk: Risk; place: number; photo: string | null; status: 'open' | 'seen' | 'treated';
+  kind?: 'oral' | 'history';
 };
 
 const STATUSES: Referral['status'][] = ['open', 'seen', 'treated'];
@@ -27,13 +28,18 @@ export default function Referrals() {
     r.phone && `${x.phone}: ${r.phone}`,
     r.village && `${x.village}: ${r.village}`,
     r.abha && `ABHA: ${r.abha}`,
-    `${x.result}: ${tx(RISK_TEXT[r.risk].label)}`,
-    r.yes.length ? `${x.findings}:\n${SCREEN_QS.filter((q) => r.yes.includes(q.id)).map((q) => `• ${tx(q.q)}`).join('\n')}` : '',
+    r.kind === 'history'
+      ? `${x.history}:\n${r.yes.length ? HISTORY_QS.filter((q) => r.yes.includes(q.id)).map((q) => `• ${tx(q.q)}`).join('\n') : x.historyNone}`
+      : `${x.result}: ${tx(RISK_TEXT[r.risk].label)}`,
+    r.kind !== 'history' && r.yes.length ? `${x.findings}:\n${SCREEN_QS.filter((q) => r.yes.includes(q.id)).map((q) => `• ${tx(q.q)}`).join('\n')}` : '',
     `${x.referTo}: ${x.referPlaces[r.place]}`,
     r.notes && `${x.notes}: ${r.notes}`,
     `\n${x.slipFooter}`,
   ].filter(Boolean).join('\n');
 
+  const color = (r: Referral) => r.kind === 'history'
+    ? (HISTORY_QS.some((q) => q.alert && r.yes.includes(q.id)) ? C.warn : C.teal)
+    : RISK_COLOR[r.risk];
   const shareSlip = (r: Referral) => Share.share({ message: slip(r) }).catch(() => {});
   const sharePhoto = async (r: Referral) => {
     if (!r.photo) return;
@@ -50,12 +56,12 @@ export default function Referrals() {
       <P style={{ marginBottom: 12 }}>{x.shareNoServer}</P>
       {refs.length === 0 && <P>{x.refEmpty}</P>}
       {refs.map((r) => (
-        <Card key={r.id} style={{ borderLeftWidth: 5, borderLeftColor: RISK_COLOR[r.risk] }}>
+        <Card key={r.id} style={{ borderLeftWidth: 5, borderLeftColor: color(r) }}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
             <H2>{r.name}</H2>
             <Text style={{ color: C.sub }}>{r.date}</Text>
           </View>
-          <Text style={{ color: RISK_COLOR[r.risk], fontWeight: '800' }}>{tx(RISK_TEXT[r.risk].label)} · {x.referPlaces[r.place]}</Text>
+          <Text style={{ color: color(r), fontWeight: '800' }}>{r.kind === 'history' ? `${x.history}: ${r.yes.length || x.historyNone}` : tx(RISK_TEXT[r.risk].label)} · {x.referPlaces[r.place]}</Text>
           {!!r.village && <P>{r.village}{r.weeks ? ` · ${x.weeks}: ${r.weeks}` : ''}</P>}
           {r.photo && <Image source={{ uri: r.photo }} style={{ width: '100%', height: 140, borderRadius: 10, marginVertical: 8 }} resizeMode="cover" accessibilityLabel={x.photo} />}
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginTop: 6 }}>
