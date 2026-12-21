@@ -24,7 +24,7 @@ Also kept from the MVP: trimester tips, daily gum/habit log with chart, dental v
 - Health data stays on the device (AsyncStorage). The only online part is the optional login (Supabase Auth).
 
 ## Accounts (login and sign-up)
-The app has email login and sign-up through [Supabase Auth](https://supabase.com/docs/guides/auth). Only the account (name and email) is stored online. Health records, referrals and photos stay on the phone. Users can also tap "Continue without an account", and can log in or out later from ⚙️ Settings.
+The app has email login and sign-up through [Supabase Auth](https://supabase.com/docs/guides/auth). Only the account (name and email) is stored online. Health records, referrals and photos stay on the phone. The login page shows every time the app starts unless the user is signed in. Signed-in users stay signed in after closing the app and go straight to their screens. Their role and due date are saved with the account, so logging in on another phone restores them. "Continue without an account" skips login only until the app is closed. Users can log in or out from ⚙️ Settings.
 
 Setup:
 1. Create a Supabase project, in the Mumbai region if possible. In Authentication > Sign In / Providers, leave Email turned on.
