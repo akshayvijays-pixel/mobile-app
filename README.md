@@ -20,7 +20,17 @@ Also kept from the MVP: trimester tips, daily gum/habit log with chart, dental v
 **Limits of this version**
 - ABHA, MCP card and ANC details are typed in by hand and stored on the phone only. The app is not connected to ABDM / ABHA and does not verify the number.
 - There is no server. ASHA referrals are saved on the worker's phone and sent with the phone's share sheet (WhatsApp, SMS, etc.) as a text slip, plus the photo if one was taken.
-- All data stays on the device (AsyncStorage). No accounts, no backend.
+- Health data stays on the device (AsyncStorage). The only online part is the optional login (Supabase Auth).
+
+## Accounts (login and sign-up)
+The app has email login and sign-up through [Supabase Auth](https://supabase.com/docs/guides/auth). Only the account (name and email) is stored online. Health records, referrals and photos stay on the phone. Users can also tap "Continue without an account", and can log in or out later from ⚙️ Settings.
+
+Setup:
+1. Create a Supabase project, in the Mumbai region if possible. In Authentication > Sign In / Providers, leave Email turned on.
+2. Copy `.env.example` to `.env` and fill in the Project URL and the **publishable** key from the project's Connect dialog. Never use the secret / service_role key in the app.
+3. Rebuild the app (`npx expo prebuild --clean`, then the Android build). Expo reads `EXPO_PUBLIC_*` variables at build time.
+
+If `.env` is missing, accounts are turned off and the app works as before.
 
 ## Languages
 English, Malayalam (മലയാളം) and Hindi (हिन्दी). The app follows the phone's language on first launch, and users can switch any time from the first screen or ⚙️ Settings.
