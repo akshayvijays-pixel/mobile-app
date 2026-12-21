@@ -15,6 +15,8 @@ import Referrals from './src/screens/Referrals';
 import OpdForm from './src/screens/OpdForm';
 import OpdList from './src/screens/OpdList';
 import { CheckScreen, FactsScreen, RecordsScreen } from './src/screens/Sections';
+import { ConsentScreen, OnlineCard } from './src/screens/Online';
+import { configureSync } from './src/sync';
 
 export type Role = 'mother' | 'asha' | 'dentist';
 const ROLES: Role[] = ['mother', 'asha', 'dentist'];
@@ -119,7 +121,7 @@ function Account({ session, onLogin }: { session: Session | null; onLogin: () =>
   );
 }
 
-function Settings({ role, setRole, due, setDue, onClose, session, onLogin }: { role: Role; setRole: (r: Role) => void; due: string | null; setDue: (d: string | null) => void; onClose: () => void; session: Session | null; onLogin: () => void }) {
+function Settings({ role, setRole, due, setDue, onClose, session, onLogin, consent, onTurnOn }: { role: Role; setRole: (r: Role) => void; due: string | null; setDue: (d: string | null) => void; onClose: () => void; session: Session | null; onLogin: () => void; consent: boolean; onTurnOn: () => void }) {
   const x = useX();
   const t = useT();
   const status = pregnancyStatus(due);
@@ -128,6 +130,7 @@ function Settings({ role, setRole, due, setDue, onClose, session, onLogin }: { r
     <ScrollView contentContainerStyle={{ padding: 16 }}>
       <H1>{x.settings}</H1>
       <Account session={session} onLogin={onLogin} />
+      <OnlineCard session={session} consent={consent} role={role} onTurnOn={onTurnOn} onLogin={onLogin} />
       <Card><LanguagePicker /></Card>
       <Card>
         <H2>{x.role}</H2>
@@ -193,6 +196,12 @@ function Main() {
   }, [userId, roleLoaded, dueLoaded]);
   const status = pregnancyStatus(due);
 
+  // Online records: only after the account has agreed (at sign-up or on the consent page).
+  const consent = !!session?.user.user_metadata?.healthConsent;
+  // "Not now" on the consent page is remembered on this phone; Settings can turn it on later.
+  const [declined, setDeclined, declinedLoaded] = usePersisted<string | null>('syncDeclined', null);
+  const [askConsent, setAskConsent] = useState(false);
+
   // Earlier versions had no role: a saved due date means a mother.
   // The Doctor role was removed: anyone saved as one picks a role again.
   const savedRole: Role | null = role && (ROLES as string[]).includes(role) ? (role as Role) : null;
@@ -201,7 +210,14 @@ function Main() {
   const tabs = effectiveRole === 'dentist' ? DENTIST_TABS : worker ? WORKER_TABS : MOTHER_TABS;
   const current = tabs.some((t) => t.id === tab) ? tab : tabs[0].id;
 
-  const ready = roleLoaded && dueLoaded && authLoaded;
+  const syncUser = session && consent && effectiveRole ? session.user : null;
+  const syncName = typeof syncUser?.user_metadata?.name === 'string' ? syncUser.user_metadata.name : '';
+  useEffect(() => {
+    configureSync(syncUser ? { userId: syncUser.id, name: syncName, role: effectiveRole } : null);
+  }, [syncUser?.id, syncName, effectiveRole]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const ready = roleLoaded && dueLoaded && authLoaded && declinedLoaded;
+  const needsConsent = !!session && !consent && (askConsent || declined !== session.user.id);
   const needsAuth = !!supabase && !session && !skipAuth;
   const needsOnboarding = !effectiveRole || (effectiveRole === 'mother' && !status);
 
@@ -211,10 +227,12 @@ function Main() {
       <View style={st.frame}>
         {!ready ? null : needsAuth ? (
           <Auth onSkip={() => setSkipAuth(true)} />
+        ) : needsConsent ? (
+          <ConsentScreen onDecline={() => { setDeclined(session!.user.id); setAskConsent(false); }} />
         ) : needsOnboarding ? (
           <Onboarding onDone={(r, d) => { setRole(r); setDue(d); setTab(r === 'mother' ? 'home' : 'screen'); }} />
         ) : settings ? (
-          <Settings role={effectiveRole!} setRole={(r) => { setRole(r); if (r === 'mother' && !status) setDue(dueDateFromWeek(12)); }} due={due} setDue={setDue} onClose={() => setSettings(false)} session={session} onLogin={() => { setSkipAuth(false); setSettings(false); }} />
+          <Settings role={effectiveRole!} setRole={(r) => { setRole(r); if (r === 'mother' && !status) setDue(dueDateFromWeek(12)); }} due={due} setDue={setDue} onClose={() => setSettings(false)} session={session} onLogin={() => { setSkipAuth(false); setSettings(false); }} consent={consent} onTurnOn={() => setAskConsent(true)} />
         ) : (
           <>
             <View style={st.header}>
@@ -230,7 +248,7 @@ function Main() {
               {current === 'home' && <Home status={status} onEditDue={() => setSettings(true)} />}
               {current === 'check' && <CheckScreen />}
               {current === 'facts' && <FactsScreen />}
-              {current === 'records' && <RecordsScreen />}
+              {current === 'records' && <RecordsScreen online={!!syncUser} />}
               {current === 'remind' && <Remind />}
               {current === 'screen' && <Screen onSaved={() => setTab('referrals')} />}
               {current === 'referrals' && <Referrals />}
