@@ -150,20 +150,41 @@ export default function App() {
 
 function Main() {
   const x = useX();
-  const [role, setRole, roleLoaded] = usePersisted<string | null>('role', null);
-  const [due, setDue, dueLoaded] = usePersisted<string | null>('dueDate', null);
+  const [role, setRoleLocal, roleLoaded] = usePersisted<string | null>('role', null);
+  const [due, setDueLocal, dueLoaded] = usePersisted<string | null>('dueDate', null);
   const [tab, setTab] = useState<string>('home');
   const [settings, setSettings] = useState(false);
   // Accounts (Supabase): log in, sign up, or continue without an account.
   const [session, setSession] = useState<Session | null>(null);
   const [authLoaded, setAuthLoaded] = useState(!supabase);
-  const [skipAuth, setSkipAuth, skipLoaded] = usePersisted<boolean>('authSkipped', false);
+  // "Continue without an account" lasts until the app is closed: the login page shows again on the next start.
+  const [skipAuth, setSkipAuth] = useState(false);
   useEffect(() => {
     if (!supabase) return;
     supabase.auth.getSession().then(({ data }) => { setSession(data.session); setAuthLoaded(true); }).catch(() => setAuthLoaded(true));
     const { data } = supabase.auth.onAuthStateChange((_e, s) => setSession(s));
     return () => data.subscription.unsubscribe();
   }, []);
+
+  // Role and due date are kept with the account, so logging in (on any phone) goes straight to the right screens.
+  const saveToAccount = (patch: { role?: string | null; dueDate?: string | null }) => {
+    if (supabase && session) supabase.auth.updateUser({ data: patch }).catch(() => {});
+  };
+  const setRole = (r: Role) => { setRoleLocal(r); saveToAccount({ role: r }); };
+  const setDue = (d: string | null) => { setDueLocal(d); saveToAccount({ dueDate: d }); };
+  const userId = session?.user.id;
+  useEffect(() => {
+    if (!session || !roleLoaded || !dueLoaded) return;
+    const m = session.user.user_metadata ?? {};
+    if (typeof m.role === 'string' && (ROLES as string[]).includes(m.role)) {
+      setRoleLocal(m.role);
+      if (typeof m.dueDate === 'string' || m.dueDate === null) setDueLocal(m.dueDate);
+    } else if (role && (ROLES as string[]).includes(role)) {
+      saveToAccount({ role, dueDate: due });
+    }
+    // Run once per signed-in account, after local data has loaded.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [userId, roleLoaded, dueLoaded]);
   const status = pregnancyStatus(due);
 
   // Earlier versions had no role: a saved due date means a mother.
@@ -174,7 +195,7 @@ function Main() {
   const tabs = effectiveRole === 'dentist' ? DENTIST_TABS : worker ? WORKER_TABS : MOTHER_TABS;
   const current = tabs.some((t) => t.id === tab) ? tab : tabs[0].id;
 
-  const ready = roleLoaded && dueLoaded && authLoaded && skipLoaded;
+  const ready = roleLoaded && dueLoaded && authLoaded;
   const needsAuth = !!supabase && !session && !skipAuth;
   const needsOnboarding = !effectiveRole || (effectiveRole === 'mother' && !status);
 
