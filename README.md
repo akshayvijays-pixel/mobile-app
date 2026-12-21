@@ -21,10 +21,10 @@ Also kept from the MVP: trimester tips, daily gum/habit log with chart, dental v
 **Limits of this version**
 - ABHA, MCP card and ANC details are typed in by hand and stored on the phone only. The app is not connected to ABDM / ABHA and does not verify the number.
 - There is no server. ASHA referrals are saved on the worker's phone and sent with the phone's share sheet (WhatsApp, SMS, etc.) as a text slip, plus the photo if one was taken.
-- Health data stays on the device (AsyncStorage). The only online part is the optional login (Supabase Auth).
+- Health data is saved on the phone first (AsyncStorage), so the app works offline. Signed-in users who agree are synced to Supabase (see below).
 
 ## Accounts (login and sign-up)
-The app has email login and sign-up through [Supabase Auth](https://supabase.com/docs/guides/auth). Only the account (name and email) is stored online. Health records, referrals and photos stay on the phone. The login page shows every time the app starts unless the user is signed in. Signed-in users stay signed in after closing the app and go straight to their screens. Their role and due date are saved with the account, so logging in on another phone restores them. "Continue without an account" skips login only until the app is closed. Users can log in or out from ⚙️ Settings.
+The app has email login and sign-up through [Supabase Auth](https://supabase.com/docs/guides/auth). The login page shows every time the app starts unless the user is signed in. Signed-in users stay signed in after closing the app and go straight to their screens. Their role and due date are saved with the account, so logging in on another phone restores them. "Continue without an account" skips login only until the app is closed. Users can log in or out from ⚙️ Settings.
 
 Setup:
 1. Create a Supabase project, in the Mumbai region if possible. In Authentication > Sign In / Providers, leave Email turned on.
@@ -32,6 +32,13 @@ Setup:
 3. Rebuild the app (`npx expo prebuild --clean`, then the Android build). Expo reads `EXPO_PUBLIC_*` variables at build time.
 
 The app's own project (`bcvqcfkqldjzcoipznjz`) is built in as the default in `src/supabase.ts`, so no `.env` is needed for normal builds. Use `.env` only to point a build at a different project.
+
+## Online records (sync)
+Signed-in users who agree (a consent box at sign-up, or a consent page after login for older accounts) have their records copied to Supabase: ABHA/MCP IDs, ANC visits, self-check, dental history, dental visits, daily log, referrals, OPD records and mouth photos. Records are saved on the phone first and uploaded when there is internet (`src/sync.ts`); logging in on another phone downloads them. Settings shows the sync status and a button to stop and delete everything stored online.
+
+**Linking a mother to her ASHA or dentist:** each mother gets a 6-character app code (Settings, and Records → From health workers). The ASHA or dentist types it into the optional "Her app code" field on the Screen or OPD form. The record then shows in the mother's app. ASHAs and dentists only see the records they made themselves.
+
+**One-time server setup:** in the Supabase dashboard open SQL Editor → New query, paste [`supabase/migrations/20261221_app_data_sync.sql`](supabase/migrations/20261221_app_data_sync.sql) and press Run. It creates the tables, row-level security rules and the private `photos` storage bucket, and is safe to run again.
 
 ## Languages
 English, Malayalam (മലയാളം) and Hindi (हिन्दी). The app follows the phone's language on first launch, and users can switch any time from the first screen or ⚙️ Settings.

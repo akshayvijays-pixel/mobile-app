@@ -1,5 +1,5 @@
 import React from 'react';
-import { Image, Platform, ScrollView, Share, Text, View } from 'react-native';
+import { Platform, ScrollView, Share, Text, View } from 'react-native';
 import * as Sharing from 'expo-sharing';
 import { HISTORY_QS, RISK_TEXT, Risk, SCREEN_QS } from '../care';
 import { Button, Card, Chip, H1, H2, LAYER, LayerTag, P } from '../ui';
@@ -7,11 +7,17 @@ import { useTx, useX } from '../i18n';
 import { usePersisted } from '../storage';
 import { RISK_COLOR } from './SelfCheck';
 import { C } from '../theme';
+import { useS } from '../strings-sync';
+import { RecordPhoto } from './Online';
 
 export type Referral = {
   id: string; date: string; name: string; age: string; weeks: string; phone: string; village: string; abha: string; notes: string;
   yes: string[]; risk: Risk; place: number; photo: string | null; status: 'open' | 'seen' | 'treated';
   kind?: 'oral' | 'history';
+  /** Mother's app code, to share the record with her. */
+  patientCode?: string;
+  /** Where the photo is stored online. */
+  photoPath?: string | null;
 };
 
 const STATUSES: Referral['status'][] = ['open', 'seen', 'treated'];
@@ -20,6 +26,7 @@ const STATUSES: Referral['status'][] = ['open', 'seen', 'treated'];
 export default function Referrals() {
   const x = useX();
   const tx = useTx();
+  const s = useS();
   const [refs, setRefs] = usePersisted<Referral[]>('referrals', []);
 
   const slip = (r: Referral) => [
@@ -53,7 +60,7 @@ export default function Referrals() {
     <ScrollView contentContainerStyle={{ padding: 16 }}>
       <LayerTag label={x.layers.early} color={LAYER.early} />
       <H1>{x.refTitle}</H1>
-      <P style={{ marginBottom: 12 }}>{x.shareNoServer}</P>
+      <P style={{ marginBottom: 12 }}>{s.onServer}</P>
       {refs.length === 0 && <P>{x.refEmpty}</P>}
       {refs.map((r) => (
         <Card key={r.id} style={{ borderLeftWidth: 5, borderLeftColor: color(r) }}>
@@ -63,7 +70,7 @@ export default function Referrals() {
           </View>
           <Text style={{ color: color(r), fontWeight: '800' }}>{r.kind === 'history' ? `${x.history}: ${r.yes.length || x.historyNone}` : tx(RISK_TEXT[r.risk].label)} · {x.referPlaces[r.place]}</Text>
           {!!r.village && <P>{r.village}{r.weeks ? ` · ${x.weeks}: ${r.weeks}` : ''}</P>}
-          {r.photo && <Image source={{ uri: r.photo }} style={{ width: '100%', height: 140, borderRadius: 10, marginVertical: 8 }} resizeMode="cover" accessibilityLabel={x.photo} />}
+          <RecordPhoto photo={r.photo} photoPath={r.photoPath} label={x.photo} />
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginTop: 6 }}>
             {STATUSES.map((s) => <Chip key={s} label={x.status[s]} active={r.status === s} color={C.teal} onPress={() => setStatus(r.id, s)} />)}
           </View>

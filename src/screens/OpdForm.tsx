@@ -11,15 +11,17 @@ import { getPhoto } from '../photos';
 import { formatAbha } from './HealthIds';
 import { ScreenQuestions } from './SelfCheck';
 import { C } from '../theme';
+import { useS } from '../strings-sync';
 
 type Form = ReturnType<typeof blankOpd>;
 type PickKey = 'referredBy' | 'lastVisit' | 'brushTimes' | 'brushMethod' | 'tobacco' | 'gingiva' | 'bop' | 'plaque' | 'erosion' | 'planned' | 'xray' | 'referTo';
-type TextKey = { [K in keyof Form]: Form[K] extends string ? K : never }[keyof Form];
+type TextKey = { [K in keyof Form]-?: Form[K] extends string ? K : never }[keyof Form];
 
 /** Dentist's OPD record for a pregnant patient, saved on the phone. */
 export default function OpdForm({ onSaved }: { onSaved: () => void }) {
   const x = useX();
   const tx = useTx();
+  const s = useS();
   const [, setList] = usePersisted<OpdRecord[]>('opd', []);
   // The dentist's own name and registration number are remembered for the next record.
   const [me, setMe] = usePersisted<{ dentist: string; regNo: string }>('dentistSelf', { dentist: '', regNo: '' });
@@ -31,7 +33,7 @@ export default function OpdForm({ onSaved }: { onSaved: () => void }) {
   const v = { ...f, dentist: f.dentist || me.dentist, regNo: f.regNo || me.regNo };
   const set = <K extends keyof Form>(k: K, val: Form[K]) => setF((p) => ({ ...p, [k]: val }));
   const text = (k: TextKey, label: string, opts: { kb?: 'number-pad' | 'phone-pad'; multiline?: boolean; ph?: string } = {}) => (
-    <Field label={label} value={v[k]} onChangeText={(s) => set(k, (k === 'abha' ? formatAbha(s) : s) as Form[typeof k])}
+    <Field label={label} value={v[k]} onChangeText={(t) => set(k, (k === 'abha' ? formatAbha(t) : k === 'patientCode' ? t.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6) : t) as Form[typeof k])}
       keyboardType={opts.kb} multiline={opts.multiline} placeholder={opts.ph} />
   );
   const pick = (k: PickKey, label: string, opts: Opt[]) => (
@@ -80,6 +82,8 @@ export default function OpdForm({ onSaved }: { onSaved: () => void }) {
         {tri && <P style={{ marginTop: -4, marginBottom: 8 }}>{tx(L.trimester)}: {tri}</P>}
         {two(text('phone', tx(L.phone), { kb: 'phone-pad' }), text('edd', tx(L.edd), { ph: 'YYYY-MM-DD' }))}
         {text('abha', tx(L.abha), { kb: 'number-pad', ph: '12-3456-7890-1234' })}
+        {text('patientCode', s.patientCode, { ph: 'ABC123' })}
+        <P style={{ fontSize: 12, marginTop: -4 }}>{s.patientCodeHelp}</P>
         {text('gp', tx(L.gp))}
         {pick('referredBy', tx(L.referredBy), REFERRED_BY)}
       </Card>
