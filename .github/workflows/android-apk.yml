@@ -1,0 +1,69 @@
+# Builds an installable Android APK on GitHub's servers, no laptop needed.
+# - Every push to main publishes the APK to the "Latest Android APK" release:
+#   https://github.com/<owner>/<repo>/releases/tag/apk-latest
+# - Pull requests build the APK too and attach it to the run (Summary page).
+# - "Run workflow" on the Actions tab builds any branch on demand.
+# The APK is signed with a build-machine debug key: fine for testing on
+# phones, not for the Play Store (use EAS with eas.json for that).
+name: Android APK
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: android-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate the Android project
+        run: npx expo prebuild --platform android --clean --no-install
+
+      - name: Build the release APK
+        working-directory: android
+        run: ./gradlew :app:assembleRelease --no-daemon
+
+      - name: Name the APK
+        run: cp android/app/build/outputs/apk/release/app-release.apk BloomSmile.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BloomSmile-apk
+          path: BloomSmile.apk
+
+      - name: Publish to the "Latest Android APK" release
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete apk-latest --cleanup-tag --yes || true
+          gh release create apk-latest BloomSmile.apk \
+            --title "Latest Android APK" \
+            --notes "Built from ${GITHUB_SHA::7} on $(date -u +'%Y-%m-%d %H:%M UTC'). Tap BloomSmile.apk below to download." \
+            --target "$GITHUB_SHA" --latest
