@@ -3,10 +3,11 @@
 Expo (React Native + TypeScript) app for iOS, Android and web.
 
 ## Features ("One app, one system")
-On first launch the user picks a language and a role: **pregnant woman**, **ASHA worker**, **doctor** or **dentist**. Change either later from ⚙️.
+On first launch the user picks a language and a role: **pregnant woman**, **ASHA worker** or **dentist**. Change either later from ⚙️.
 
 **Pregnant woman** tabs: Home, Check, Facts, Records, Remind.
-**Health worker** (ASHA / doctor / dentist) tabs: Screen, Referrals, Teach, Facts.
+**ASHA worker** tabs: Screen, Referrals, Teach, Facts.
+**Dentist** tabs: Screen, Referrals, Teach.
 
 | Layer | What is in the app |
 |---|---|

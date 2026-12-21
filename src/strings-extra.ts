@@ -2,7 +2,7 @@
 // (hi) are DRAFT translations pending native-speaker review.
 
 const en = {
-  roles: { mother: 'Pregnant woman', asha: 'ASHA worker', doctor: 'Doctor', dentist: 'Dentist' } as Record<string, string>,
+  roles: { mother: 'Pregnant woman', asha: 'ASHA worker', dentist: 'Dentist' } as Record<string, string>,
   whoAreYou: 'Who is using this app?',
   continue: 'Continue',
   settings: 'Settings',
@@ -96,7 +96,7 @@ const en = {
 export type Extra = typeof en;
 
 const ml: Extra = {
-  roles: { mother: 'ഗർഭിണി', asha: 'ആശാ പ്രവർത്തക', doctor: 'ഡോക്ടർ', dentist: 'ദന്തഡോക്ടർ' },
+  roles: { mother: 'ഗർഭിണി', asha: 'ആശാ പ്രവർത്തക', dentist: 'ദന്തഡോക്ടർ' },
   whoAreYou: 'ആരാണ് ഈ ആപ്പ് ഉപയോഗിക്കുന്നത്?',
   continue: 'തുടരുക',
   settings: 'ക്രമീകരണങ്ങൾ',
@@ -183,7 +183,7 @@ const ml: Extra = {
 };
 
 const hi: Extra = {
-  roles: { mother: 'गर्भवती महिला', asha: 'आशा कार्यकर्ता', doctor: 'डॉक्टर', dentist: 'दंत चिकित्सक' },
+  roles: { mother: 'गर्भवती महिला', asha: 'आशा कार्यकर्ता', dentist: 'दंत चिकित्सक' },
   whoAreYou: 'यह ऐप कौन इस्तेमाल कर रहा है?',
   continue: 'आगे बढ़ें',
   settings: 'सेटिंग',
