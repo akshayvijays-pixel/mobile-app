@@ -1,7 +1,7 @@
 # Builds an installable Android APK on GitHub's servers, no laptop needed.
 # - Every push to main publishes the APK to the "Latest Android APK" release:
 #   https://github.com/<owner>/<repo>/releases/tag/apk-latest
-# - Pull requests build the APK too and attach it to the run (Summary page).
+# - Pull requests and manual runs publish to the "apk-preview" pre-release.
 # - "Run workflow" on the Actions tab builds any branch on demand.
 # The APK is signed with a build-machine debug key: fine for testing on
 # phones, not for the Play Store (use EAS with eas.json for that).
@@ -57,13 +57,18 @@ jobs:
           name: BloomSmile-apk
           path: BloomSmile.apk
 
-      - name: Publish to the "Latest Android APK" release
-        if: github.ref == 'refs/heads/main'
+      - name: Publish the APK as a release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release delete apk-latest --cleanup-tag --yes || true
-          gh release create apk-latest BloomSmile.apk \
-            --title "Latest Android APK" \
-            --notes "Built from ${GITHUB_SHA::7} on $(date -u +'%Y-%m-%d %H:%M UTC'). Tap BloomSmile.apk below to download." \
-            --target "$GITHUB_SHA" --latest
+          if [ "$GITHUB_REF" = "refs/heads/main" ]; then
+            TAG=apk-latest; TITLE="Latest Android APK"; EXTRA="--latest"
+          else
+            TAG=apk-preview; TITLE="Preview Android APK (not merged yet)"; EXTRA="--prerelease"
+          fi
+          SHA="${{ github.event.pull_request.head.sha || github.sha }}"
+          gh release delete "$TAG" --cleanup-tag --yes || true
+          gh release create "$TAG" BloomSmile.apk \
+            --title "$TITLE" \
+            --notes "Built from ${SHA::7} on $(date -u +'%Y-%m-%d %H:%M UTC'). Tap BloomSmile.apk below to download." \
+            --target "$SHA" $EXTRA
