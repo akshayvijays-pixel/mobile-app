@@ -27,6 +27,8 @@ export type OpdRecord = {
   ohAdvice: boolean; dietAdvice: boolean; nextVisit: string; referTo: string | null;
   // 9. Sign-off
   dentist: string; regNo: string; photo: string | null;
+  // Online sync: the mother's app code (to share the record with her) and the stored photo.
+  patientCode: string; photoPath?: string | null;
 };
 
 export const blankOpd = (): Omit<OpdRecord, 'id' | 'date'> => ({
@@ -38,7 +40,7 @@ export const blankOpd = (): Omit<OpdRecord, 'id' | 'date'> => ({
   diagnosis: '',
   todayTx: '', planned: null, xray: null, rx: '',
   ohAdvice: false, dietAdvice: false, nextVisit: '', referTo: null,
-  dentist: '', regNo: '', photo: null,
+  dentist: '', regNo: '', photo: null, patientCode: '',
 });
 
 export const YES_NO: Opt[] = [
