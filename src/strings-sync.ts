@@ -4,6 +4,11 @@
 import { useLang } from './i18n';
 
 const en = {
+  linkError: 'That email link did not work. It may be old or already used. Log in, or ask for a new link.',
+  newPassTitle: 'Set a new password',
+  newPass: 'New password (at least 6 characters)',
+  newPassSave: 'Save password',
+  newPassDone: 'Password changed. You are logged in.',
   consentTitle: 'Keep your records online?',
   consentBody:
     'Bloom Smile can keep a copy of your health records on its secure server (Supabase): your ABHA and MCP numbers, ANC visits, self-checks, dental history, referrals, OPD records and mouth photos. Then you can log in on another phone and get them back, and your ASHA or dentist can share their records about you with you.',
@@ -53,6 +58,11 @@ const en = {
 export type SyncStrings = typeof en;
 
 const ml: SyncStrings = {
+  linkError: 'ആ ഇമെയിൽ ലിങ്ക് പ്രവർത്തിച്ചില്ല. അത് പഴയതോ ഇതിനകം ഉപയോഗിച്ചതോ ആകാം. ലോഗിൻ ചെയ്യുക, അല്ലെങ്കിൽ പുതിയ ലിങ്ക് ചോദിക്കുക.',
+  newPassTitle: 'പുതിയ പാസ്‌വേഡ് സജ്ജമാക്കുക',
+  newPass: 'പുതിയ പാസ്‌വേഡ് (കുറഞ്ഞത് 6 അക്ഷരങ്ങൾ)',
+  newPassSave: 'പാസ്‌വേഡ് സേവ് ചെയ്യുക',
+  newPassDone: 'പാസ്‌വേഡ് മാറ്റി. നിങ്ങൾ ലോഗിൻ ചെയ്തു.',
   consentTitle: 'നിങ്ങളുടെ രേഖകൾ ഓൺലൈനിൽ സൂക്ഷിക്കണോ?',
   consentBody:
     'Bloom Smile-ന് നിങ്ങളുടെ ആരോഗ്യ രേഖകളുടെ ഒരു പകർപ്പ് സുരക്ഷിത സെർവറിൽ (Supabase) സൂക്ഷിക്കാം: ABHA, MCP നമ്പറുകൾ, ANC പരിശോധനകൾ, സ്വയം പരിശോധന, ദന്ത ചരിത്രം, റഫറലുകൾ, OPD രേഖകൾ, വായയുടെ ഫോട്ടോകൾ. അപ്പോൾ മറ്റൊരു ഫോണിൽ ലോഗിൻ ചെയ്ത് അവ തിരികെ ലഭിക്കും, നിങ്ങളുടെ ആശാ പ്രവർത്തകയ്‌ക്കോ ദന്തഡോക്ടർക്കോ നിങ്ങളെക്കുറിച്ചുള്ള രേഖകൾ നിങ്ങളുമായി പങ്കിടാം.',
@@ -100,6 +110,11 @@ const ml: SyncStrings = {
 };
 
 const hi: SyncStrings = {
+  linkError: 'वह ईमेल लिंक काम नहीं किया। वह पुराना या पहले से इस्तेमाल किया हुआ हो सकता है। लॉग इन करें, या नया लिंक मँगाएँ।',
+  newPassTitle: 'नया पासवर्ड बनाएँ',
+  newPass: 'नया पासवर्ड (कम से कम 6 अक्षर)',
+  newPassSave: 'पासवर्ड सेव करें',
+  newPassDone: 'पासवर्ड बदल गया। आप लॉग इन हैं।',
   consentTitle: 'क्या अपने रिकॉर्ड ऑनलाइन रखें?',
   consentBody:
     'Bloom Smile आपके स्वास्थ्य रिकॉर्ड की एक प्रति अपने सुरक्षित सर्वर (Supabase) पर रख सकता है: ABHA और MCP नंबर, ANC जाँच, स्व-जाँच, दंत इतिहास, रेफ़रल, OPD रिकॉर्ड और मुँह की फ़ोटो। फिर आप दूसरे फ़ोन पर लॉग इन करके उन्हें वापस पा सकती हैं, और आपकी आशा या दंत चिकित्सक आपके बारे में अपने रिकॉर्ड आपके साथ साझा कर सकते हैं।',

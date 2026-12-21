@@ -33,6 +33,8 @@ Setup:
 
 The app's own project (`bcvqcfkqldjzcoipznjz`) is built in as the default in `src/supabase.ts`, so no `.env` is needed for normal builds. Use `.env` only to point a build at a different project.
 
+**Email links (confirm sign-up, reset password):** the app asks Supabase to send people back to `bloomsmile://auth`, which opens the app and signs them in (`src/authLinks.ts`). In Supabase → Authentication → URL Configuration, add `bloomsmile://auth` under Redirect URLs.
+
 ## Online records (sync)
 Signed-in users who agree (a consent box at sign-up, or a consent page after login for older accounts) have their records copied to Supabase: ABHA/MCP IDs, ANC visits, self-check, dental history, dental visits, daily log, referrals, OPD records and mouth photos. Records are saved on the phone first and uploaded when there is internet (`src/sync.ts`); logging in on another phone downloads them. Settings shows the sync status and a button to stop and delete everything stored online.
 
