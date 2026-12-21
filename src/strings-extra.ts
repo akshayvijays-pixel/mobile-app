@@ -90,6 +90,11 @@ const en = {
   slipHeader: 'Oral health referral',
   slipFooter: 'Sent from Bloom Smile app. Draft tool, pending clinical review.',
   shareNoServer: 'Referrals stay on this phone. Share the slip by WhatsApp or SMS.',
+  historyTitle: 'Patient medical history',
+  historyIntro: 'Ask about each condition. Write medicine names and allergies in Notes.',
+  history: 'Medical history',
+  historyAlert: 'Take care before treatment: check these with her doctor or obstetrician if unsure.',
+  historyNone: 'No conditions marked',
   teachIntro: 'Use these cards to counsel women and families.',
 };
 
@@ -179,6 +184,11 @@ const ml: Extra = {
   slipHeader: 'ദന്താരോഗ്യ റഫറൽ',
   slipFooter: 'Bloom Smile ആപ്പിൽ നിന്ന് അയച്ചത്. കരട് ഉപകരണം, ഡോക്ടർമാരുടെ പരിശോധന ബാക്കി.',
   shareNoServer: 'റഫറലുകൾ ഈ ഫോണിൽ മാത്രമാണ്. സ്ലിപ്പ് WhatsApp അല്ലെങ്കിൽ SMS വഴി പങ്കിടുക.',
+  historyTitle: 'രോഗിയുടെ മെഡിക്കൽ ചരിത്രം',
+  historyIntro: 'ഓരോ രോഗാവസ്ഥയെക്കുറിച്ചും ചോദിക്കുക. മരുന്നുകളുടെ പേരും അലർജികളും കുറിപ്പുകളിൽ എഴുതുക.',
+  history: 'മെഡിക്കൽ ചരിത്രം',
+  historyAlert: 'ചികിത്സയ്ക്ക് മുമ്പ് ശ്രദ്ധിക്കുക: സംശയമുണ്ടെങ്കിൽ ഇവ അവരുടെ ഡോക്ടറുമായോ പ്രസവ വിദഗ്ധയുമായോ ഉറപ്പാക്കുക.',
+  historyNone: 'ഒന്നും അടയാളപ്പെടുത്തിയിട്ടില്ല',
   teachIntro: 'സ്ത്രീകൾക്കും കുടുംബങ്ങൾക്കും ബോധവൽക്കരണം നൽകാൻ ഈ കാർഡുകൾ ഉപയോഗിക്കുക.',
 };
 
@@ -266,6 +276,11 @@ const hi: Extra = {
   slipHeader: 'मुख स्वास्थ्य रेफ़रल',
   slipFooter: 'Bloom Smile ऐप से भेजा गया। मसौदा उपकरण, चिकित्सकीय समीक्षा बाकी।',
   shareNoServer: 'रेफ़रल केवल इसी फ़ोन में रहते हैं। पर्ची WhatsApp या SMS से साझा करें।',
+  historyTitle: 'रोगी का चिकित्सा इतिहास',
+  historyIntro: 'हर बीमारी के बारे में पूछें। दवाओं के नाम और एलर्जी नोट्स में लिखें।',
+  history: 'चिकित्सा इतिहास',
+  historyAlert: 'इलाज से पहले सावधानी: संदेह हो तो इन्हें उनके डॉक्टर या स्त्री रोग विशेषज्ञ से पक्का करें।',
+  historyNone: 'कोई बीमारी चिह्नित नहीं',
   teachIntro: 'महिलाओं और परिवारों को समझाने के लिए इन कार्डों का इस्तेमाल करें।',
 };
 

@@ -174,7 +174,7 @@ function Main() {
               {current === 'facts' && <FactsScreen />}
               {current === 'records' && <RecordsScreen />}
               {current === 'remind' && <Remind />}
-              {current === 'screen' && <Screen onSaved={() => setTab('referrals')} />}
+              {current === 'screen' && <Screen history={effectiveRole === 'dentist'} onSaved={() => setTab('referrals')} />}
               {current === 'referrals' && <Referrals />}
               {current === 'teach' && <Home status={null} worker />}
             </View>

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import * as Speech from 'expo-speech';
 import { RISK_TEXT, Risk, SCREEN_QS, scoreScreen } from '../care';
+import type { Tx } from '../i18n';
 import { Button, Card, H1, H2, LAYER, LayerTag, P } from '../ui';
 import { fill, SPEECH_LANG, useLang, useTx, useX } from '../i18n';
 import { usePersisted, todayKey } from '../storage';
@@ -10,14 +11,14 @@ import { C } from '../theme';
 export const RISK_COLOR: Record<Risk, string> = { urgent: C.warn, high: '#C56A1B', medium: '#A8840E', low: C.teal };
 
 /** Yes/no answers for the screening questions, with read-aloud. Shared by the mother's self-check and the worker's screening. */
-export function ScreenQuestions({ answers, onChange }: { answers: Record<string, boolean>; onChange: (id: string, v: boolean) => void }) {
+export function ScreenQuestions({ answers, onChange, questions = SCREEN_QS }: { answers: Record<string, boolean>; onChange: (id: string, v: boolean) => void; questions?: { id: string; q: Tx }[] }) {
   const x = useX();
   const tx = useTx();
   const { lang } = useLang();
   const speak = (s: string) => { Speech.stop(); Speech.speak(s, { language: SPEECH_LANG[lang] }); };
   return (
     <>
-      {SCREEN_QS.map((q) => {
+      {questions.map((q) => {
         const a = answers[q.id];
         return (
           <Card key={q.id}>

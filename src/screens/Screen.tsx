@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { Image, ScrollView, View } from 'react-native';
-import { scoreScreen } from '../care';
+import { HISTORY_QS, scoreScreen } from '../care';
 import { Button, Card, Check, Chip, Field, H1, H2, LAYER, LayerTag, P } from '../ui';
-import { useX } from '../i18n';
+import { useTx, useX } from '../i18n';
 import { usePersisted, todayKey } from '../storage';
 import { getPhoto } from '../photos';
 import { formatAbha } from './HealthIds';
@@ -12,9 +12,10 @@ import type { Referral } from './Referrals';
 
 const blank = () => ({ name: '', age: '', weeks: '', phone: '', village: '', abha: '', notes: '' });
 
-/** Health worker screening form: questions, mouth photo with consent, and a referral. */
-export default function Screen({ onSaved }: { onSaved: () => void }) {
+/** Health worker form: ASHA oral screening questions, or the dentist's medical history; then mouth photo with consent and a referral. */
+export default function Screen({ onSaved, history = false }: { onSaved: () => void; history?: boolean }) {
   const x = useX();
+  const tx = useTx();
   const [, setRefs] = usePersisted<Referral[]>('referrals', []);
   const [f, setF] = useState(blank());
   const [answers, setAnswers] = useState<Record<string, boolean>>({});
@@ -25,7 +26,8 @@ export default function Screen({ onSaved }: { onSaved: () => void }) {
   const set = (k: keyof ReturnType<typeof blank>) => (v: string) => setF({ ...f, [k]: k === 'abha' ? formatAbha(v) : v });
 
   const yes = Object.keys(answers).filter((k) => answers[k]);
-  const risk = scoreScreen(yes);
+  const risk = history ? 'low' : scoreScreen(yes);
+  const alerts = HISTORY_QS.filter((q) => q.alert && yes.includes(q.id));
 
   const addPhoto = async (src: 'camera' | 'library') => {
     if (!consent) { setMsg(x.consentNeeded); return; }
@@ -36,7 +38,7 @@ export default function Screen({ onSaved }: { onSaved: () => void }) {
 
   const save = () => {
     if (!f.name.trim()) { setMsg(x.needName); return; }
-    const r: Referral = { id: String(Date.now()), date: todayKey(), ...f, name: f.name.trim(), yes, risk, place, photo: consent ? photo : null, status: 'open' };
+    const r: Referral = { id: String(Date.now()), date: todayKey(), ...f, name: f.name.trim(), yes, risk, place, photo: consent ? photo : null, status: 'open', kind: history ? 'history' : 'oral' };
     setRefs((l) => [r, ...l]);
     setF(blank()); setAnswers({}); setConsent(false); setPhoto(null); setPlace(0); setMsg('');
     onSaved();
@@ -45,8 +47,8 @@ export default function Screen({ onSaved }: { onSaved: () => void }) {
   return (
     <ScrollView contentContainerStyle={{ padding: 16 }}>
       <LayerTag label={x.layers.early} color={LAYER.early} />
-      <H1>{x.screenTitle}</H1>
-      <P style={{ marginBottom: 12 }}>{x.screenIntro}</P>
+      <H1>{history ? x.historyTitle : x.screenTitle}</H1>
+      <P style={{ marginBottom: 12 }}>{history ? x.historyIntro : x.screenIntro}</P>
 
       <Card>
         <Field label={x.name} value={f.name} onChangeText={set('name')} />
@@ -59,9 +61,15 @@ export default function Screen({ onSaved }: { onSaved: () => void }) {
         <Field label={x.abha} value={f.abha} onChangeText={set('abha')} keyboardType="number-pad" placeholder="12-3456-7890-1234" />
       </Card>
 
-      <H2>{x.findings}</H2>
-      <ScreenQuestions answers={answers} onChange={(id, v) => setAnswers((a) => ({ ...a, [id]: v }))} />
-      {yes.length > 0 && <RiskCard risk={risk} />}
+      <H2>{history ? x.history : x.findings}</H2>
+      <ScreenQuestions questions={history ? HISTORY_QS : undefined} answers={answers} onChange={(id, v) => setAnswers((a) => ({ ...a, [id]: v }))} />
+      {!history && yes.length > 0 && <RiskCard risk={risk} />}
+      {history && alerts.length > 0 && (
+        <Card style={{ backgroundColor: C.warnSoft, borderColor: C.warn }}>
+          <P style={{ color: C.warn, fontWeight: '700' }}>{x.historyAlert}</P>
+          {alerts.map((q) => <P key={q.id} style={{ color: C.warn }}>• {tx(q.q)}</P>)}
+        </Card>
+      )}
 
       <Card>
         <H2>{x.photo}</H2>

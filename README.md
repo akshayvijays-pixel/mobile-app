@@ -7,7 +7,7 @@ On first launch the user picks a language and a role: **pregnant woman**, **ASHA
 
 **Pregnant woman** tabs: Home, Check, Facts, Records, Remind.
 **ASHA worker** tabs: Screen, Referrals, Teach, Facts.
-**Dentist** tabs: Screen, Referrals, Teach.
+**Dentist** tabs: Screen, Referrals, Teach. The dentist's Screen form asks about the woman's medical history (diabetes, BP, heart, anaemia, bleeding/blood thinners, allergies, epilepsy, infections, high-risk pregnancy, tobacco, etc.) instead of the oral screening questions, then the same photo and referral steps.
 
 | Layer | What is in the app |
 |---|---|

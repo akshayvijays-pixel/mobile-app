@@ -113,6 +113,25 @@ export const BABY_TIPS: Card[] = [
 ];
 
 // ---------- Promotion: self-screening ----------
+/** Dentist's medical history questions. "alert" items need care before dental treatment. */
+export type HistoryQ = { id: string; q: Tx; alert?: boolean };
+export const HISTORY_QS: HistoryQ[] = [
+  { id: 'diabetes', alert: true, q: { en: 'Diabetes (before or during this pregnancy)?', ml: 'പ്രമേഹം (ഗർഭത്തിനു മുമ്പോ ഈ ഗർഭകാലത്തോ)?', hi: 'मधुमेह (गर्भावस्था से पहले या इस गर्भावस्था में)?' } },
+  { id: 'bp', alert: true, q: { en: 'High blood pressure or pre-eclampsia?', ml: 'ഉയർന്ന രക്തസമ്മർദ്ദമോ പ്രീ-എക്ലാംപ്സിയയോ?', hi: 'उच्च रक्तचाप या प्री-एक्लेम्पसिया?' } },
+  { id: 'heart', alert: true, q: { en: 'Heart disease, heart valve problem or rheumatic heart disease?', ml: 'ഹൃദ്രോഗം, ഹൃദയ വാൽവ് പ്രശ്നം അല്ലെങ്കിൽ റുമാറ്റിക് ഹൃദ്രോഗം?', hi: 'हृदय रोग, हृदय वाल्व की समस्या या रूमेटिक हृदय रोग?' } },
+  { id: 'anaemia', alert: true, q: { en: 'Anaemia (low haemoglobin)?', ml: 'വിളർച്ച (ഹീമോഗ്ലോബിൻ കുറവ്)?', hi: 'खून की कमी (एनीमिया, कम हीमोग्लोबिन)?' } },
+  { id: 'bleeding', alert: true, q: { en: 'Bleeding disorder, or taking blood thinners (such as aspirin or heparin)?', ml: 'രക്തസ്രാവ രോഗം, അല്ലെങ്കിൽ രക്തം നേർപ്പിക്കുന്ന മരുന്ന് (ആസ്പിരിൻ, ഹെപ്പാരിൻ പോലുള്ളവ) കഴിക്കുന്നുണ്ടോ?', hi: 'रक्तस्राव का रोग, या खून पतला करने की दवा (जैसे एस्पिरिन, हेपरिन) ले रही हैं?' } },
+  { id: 'allergy', alert: true, q: { en: 'Allergy to any medicine (such as penicillin or local anaesthetic) or to latex?', ml: 'ഏതെങ്കിലും മരുന്നിനോട് (പെൻസിലിൻ, ലോക്കൽ അനസ്തേഷ്യ പോലുള്ളവ) അല്ലെങ്കിൽ ലാറ്റക്സിനോട് അലർജി?', hi: 'किसी दवा (जैसे पेनिसिलिन या सुन्न करने की दवा) या लेटेक्स से एलर्जी?' } },
+  { id: 'asthma', q: { en: 'Asthma or breathing problems?', ml: 'ആസ്ത്മയോ ശ്വാസതടസ്സമോ?', hi: 'दमा या साँस की तकलीफ़?' } },
+  { id: 'epilepsy', alert: true, q: { en: 'Epilepsy or fits?', ml: 'അപസ്മാരമോ ചുഴലിയോ?', hi: 'मिर्गी या दौरे?' } },
+  { id: 'thyroid', q: { en: 'Thyroid problem?', ml: 'തൈറോയ്ഡ് പ്രശ്നം?', hi: 'थायराइड की समस्या?' } },
+  { id: 'infection', alert: true, q: { en: 'HIV, hepatitis B or C, or tuberculosis?', ml: 'HIV, ഹെപ്പറ്റൈറ്റിസ് B അല്ലെങ്കിൽ C, അല്ലെങ്കിൽ ക്ഷയം?', hi: 'HIV, हेपेटाइटिस B या C, या टीबी?' } },
+  { id: 'meds', q: { en: 'Taking regular medicines other than iron, folic acid and calcium?', ml: 'അയൺ, ഫോളിക് ആസിഡ്, കാൽസ്യം അല്ലാതെ സ്ഥിരമായി മറ്റു മരുന്നുകൾ കഴിക്കുന്നുണ്ടോ?', hi: 'आयरन, फ़ोलिक एसिड और कैल्शियम के अलावा कोई नियमित दवा ले रही हैं?' } },
+  { id: 'highrisk', alert: true, q: { en: 'High-risk pregnancy, or past miscarriage or preterm birth?', ml: 'ഹൈ-റിസ്ക് ഗർഭം, അല്ലെങ്കിൽ മുമ്പ് ഗർഭം അലസലോ മാസം തികയാത്ത പ്രസവമോ?', hi: 'उच्च जोखिम वाली गर्भावस्था, या पहले गर्भपात या समय से पहले प्रसव?' } },
+  { id: 'tobacco', q: { en: 'Uses tobacco, gutka, paan or areca nut, or smokes?', ml: 'പുകയില, ഗുട്ക, മുറുക്കാൻ, അടയ്ക്ക ഉപയോഗിക്കുകയോ പുകവലിക്കുകയോ ചെയ്യുന്നുണ്ടോ?', hi: 'तंबाकू, गुटखा, पान या सुपारी खाती हैं, या धूम्रपान करती हैं?' } },
+  { id: 'surgery', q: { en: 'Any past surgery or hospital admission?', ml: 'മുമ്പ് ശസ്ത്രക്രിയയോ ആശുപത്രി പ്രവേശനമോ?', hi: 'पहले कोई ऑपरेशन या अस्पताल में भर्ती?' } },
+];
+
 export type ScreenQ = { id: string; q: Tx; weight: number; urgent?: boolean };
 
 export const SCREEN_QS: ScreenQ[] = [
