@@ -3,10 +3,12 @@ import { AppState, Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 
-// Set these in a .env file (see .env.example). Without them the app runs
-// with accounts turned off, so a build without a Supabase project still works.
-const url = process.env.EXPO_PUBLIC_SUPABASE_URL;
-const key = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+// Bloom Smile's Supabase project. The publishable key is meant to ship in the
+// app (it only allows what the project's Auth and row-level security allow).
+// A .env file (see .env.example) can point a build at another project.
+// Never put the secret / service_role key here.
+const url = process.env.EXPO_PUBLIC_SUPABASE_URL || 'https://bcvqcfkqldjzcoipznjz.supabase.co';
+const key = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_NjpFavMuALL2qQJ0lpl3ZQ_eg88o_EZ';
 
 export const supabase: SupabaseClient | null = url && key
   ? createClient(url, key, {

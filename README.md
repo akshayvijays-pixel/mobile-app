@@ -30,7 +30,7 @@ Setup:
 2. Copy `.env.example` to `.env` and fill in the Project URL and the **publishable** key from the project's Connect dialog. Never use the secret / service_role key in the app.
 3. Rebuild the app (`npx expo prebuild --clean`, then the Android build). Expo reads `EXPO_PUBLIC_*` variables at build time.
 
-If `.env` is missing, accounts are turned off and the app works as before.
+The app's own project (`bcvqcfkqldjzcoipznjz`) is built in as the default in `src/supabase.ts`, so no `.env` is needed for normal builds. Use `.env` only to point a build at a different project.
 
 ## Languages
 English, Malayalam (മലയാളം) and Hindi (हिन्दी). The app follows the phone's language on first launch, and users can switch any time from the first screen or ⚙️ Settings.
