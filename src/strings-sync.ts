@@ -13,7 +13,7 @@ const en = {
   consentBody:
     'Bloom Smile can keep a copy of your health records on its secure server (Supabase): your ABHA and MCP numbers, ANC visits, self-checks, dental history, referrals, OPD records and mouth photos. Then you can log in on another phone and get them back, and your ASHA or dentist can share their records about you with you.',
   consentPoints: [
-    'Only you can see your own records. An ASHA or dentist sees only the records they made.',
+    'Only you can see your own records. An ASHA or dentist sees only the records they made. A dentist you book with also sees that booking.',
     'A record an ASHA or dentist makes about you is shared with you only if you give them your app code.',
     'You can stop at any time in Settings, and delete everything stored online.',
     'Without this, your records stay on this phone only.',
@@ -67,7 +67,7 @@ const ml: SyncStrings = {
   consentBody:
     'Bloom Smile-ന് നിങ്ങളുടെ ആരോഗ്യ രേഖകളുടെ ഒരു പകർപ്പ് സുരക്ഷിത സെർവറിൽ (Supabase) സൂക്ഷിക്കാം: ABHA, MCP നമ്പറുകൾ, ANC പരിശോധനകൾ, സ്വയം പരിശോധന, ദന്ത ചരിത്രം, റഫറലുകൾ, OPD രേഖകൾ, വായയുടെ ഫോട്ടോകൾ. അപ്പോൾ മറ്റൊരു ഫോണിൽ ലോഗിൻ ചെയ്ത് അവ തിരികെ ലഭിക്കും, നിങ്ങളുടെ ആശാ പ്രവർത്തകയ്‌ക്കോ ദന്തഡോക്ടർക്കോ നിങ്ങളെക്കുറിച്ചുള്ള രേഖകൾ നിങ്ങളുമായി പങ്കിടാം.',
   consentPoints: [
-    'നിങ്ങളുടെ രേഖകൾ നിങ്ങൾക്ക് മാത്രമേ കാണാനാകൂ. ആശാ പ്രവർത്തകയോ ദന്തഡോക്ടറോ അവർ ഉണ്ടാക്കിയ രേഖകൾ മാത്രം കാണും.',
+    'നിങ്ങളുടെ രേഖകൾ നിങ്ങൾക്ക് മാത്രമേ കാണാനാകൂ. ആശാ പ്രവർത്തകയോ ദന്തഡോക്ടറോ അവർ ഉണ്ടാക്കിയ രേഖകൾ മാത്രം കാണും. നിങ്ങൾ ബുക്ക് ചെയ്യുന്ന ദന്തഡോക്ടർക്ക് ആ ബുക്കിംഗും കാണാം.',
     'ആശാ പ്രവർത്തകയോ ദന്തഡോക്ടറോ നിങ്ങളെക്കുറിച്ച് ഉണ്ടാക്കുന്ന രേഖ, നിങ്ങൾ ആപ്പ് കോഡ് നൽകിയാൽ മാത്രമേ നിങ്ങളുമായി പങ്കിടൂ.',
     'എപ്പോൾ വേണമെങ്കിലും ക്രമീകരണങ്ങളിൽ നിർത്താനും ഓൺലൈനിലുള്ളതെല്ലാം ഇല്ലാതാക്കാനും കഴിയും.',
     'ഇതില്ലെങ്കിൽ രേഖകൾ ഈ ഫോണിൽ മാത്രം.',
@@ -119,7 +119,7 @@ const hi: SyncStrings = {
   consentBody:
     'Bloom Smile आपके स्वास्थ्य रिकॉर्ड की एक प्रति अपने सुरक्षित सर्वर (Supabase) पर रख सकता है: ABHA और MCP नंबर, ANC जाँच, स्व-जाँच, दंत इतिहास, रेफ़रल, OPD रिकॉर्ड और मुँह की फ़ोटो। फिर आप दूसरे फ़ोन पर लॉग इन करके उन्हें वापस पा सकती हैं, और आपकी आशा या दंत चिकित्सक आपके बारे में अपने रिकॉर्ड आपके साथ साझा कर सकते हैं।',
   consentPoints: [
-    'आपके रिकॉर्ड केवल आप देख सकती हैं। आशा या दंत चिकित्सक केवल अपने बनाए रिकॉर्ड देखते हैं।',
+    'आपके रिकॉर्ड केवल आप देख सकती हैं। आशा या दंत चिकित्सक केवल अपने बनाए रिकॉर्ड देखते हैं। जिस दंत चिकित्सक के साथ आप बुकिंग करती हैं, वे वह बुकिंग भी देखते हैं।',
     'आशा या दंत चिकित्सक का आपके बारे में बनाया रिकॉर्ड तभी आपसे साझा होता है जब आप उन्हें अपना ऐप कोड दें।',
     'आप कभी भी सेटिंग्स में इसे रोक सकती हैं और ऑनलाइन रखा सब कुछ मिटा सकती हैं।',
     'इसके बिना आपके रिकॉर्ड केवल इसी फ़ोन में रहते हैं।',

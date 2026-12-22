@@ -5,9 +5,9 @@ Expo (React Native + TypeScript) app for iOS, Android and web.
 ## Features ("One app, one system")
 On first launch the user picks a language and a role: **pregnant woman**, **ASHA worker** or **dentist**. Change either later from ⚙️.
 
-**Pregnant woman** tabs: Home, Check, Facts, Records, Remind.
+**Pregnant woman** tabs: Home, Check, Book, Facts, Records, Remind.
 **ASHA worker** tabs: Screen, Referrals, Teach, Facts.
-**Dentist** tabs: OPD form, OPD records, Teach. The OPD form is a dental OPD record for pregnant patients in 9 sections: patient details (with trimester from weeks), chief complaint and pain score, medical history (yes/no conditions with alerts, medicines, allergies, BP), dental history, clinical examination (gingiva, bleeding on probing, plaque, caries by FDI tooth number, erosion), diagnosis, treatment plan (2nd trimester / after delivery / urgent, X-ray with lead apron, pregnancy-safe medicines), advice and follow-up, and sign-off with an optional photo (with consent). Records are saved on the phone (key `opd`) and shared as text. Draft format: a dentist should review it.
+**Dentist** tabs: Requests, OPD form, OPD records, Teach. The OPD form is a dental OPD record for pregnant patients in 9 sections: patient details (with trimester from weeks), chief complaint and pain score, medical history (yes/no conditions with alerts, medicines, allergies, BP), dental history, clinical examination (gingiva, bleeding on probing, plaque, caries by FDI tooth number, erosion), diagnosis, treatment plan (2nd trimester / after delivery / urgent, X-ray with lead apron, pregnancy-safe medicines), advice and follow-up, and sign-off with an optional photo (with consent). Records are saved on the phone (key `opd`) and shared as text. Draft format: a dentist should review it.
 
 | Layer | What is in the app |
 |---|---|
@@ -41,6 +41,14 @@ Signed-in users who agree (a consent box at sign-up, or a consent page after log
 **Linking a mother to her ASHA or dentist:** each mother gets a 6-character app code (Settings, and Records → From health workers). The ASHA or dentist types it into the optional "Her app code" field on the Screen or OPD form. The record then shows in the mother's app. ASHAs and dentists only see the records they made themselves.
 
 **One-time server setup:** in the Supabase dashboard open SQL Editor → New query, paste [`supabase/migrations/20261221_app_data_sync.sql`](supabase/migrations/20261221_app_data_sync.sql) and press Run. It creates the tables, row-level security rules and the private `photos` storage bucket, and is safe to run again.
+
+## Consultation booking
+A pregnant woman opens **Book**, types her dentist's 6-character app code, and asks for a day, a time of day and a reason. The dentist sees it under **Requests** and confirms a date and time, or declines, with an optional message. She sees the answer in Book and can cancel. A dentist cannot confirm two consultations for the same time.
+
+- Both people need an account with online records turned on, and internet to ask or answer. The last list is kept on the phone.
+- Requests go only to the dentist whose code she types (the dentist shares it from the Requests page). There is no public list of dentists, because the app does not check who is really a dentist.
+- There are no push notifications yet: the lists update when the app opens, every minute while it is open, and with Refresh.
+- **One-time server setup:** run [`supabase/migrations/20261222_consultations.sql`](supabase/migrations/20261222_consultations.sql) in the Supabase SQL Editor, after the sync SQL. Until then, the rest of the app works and Book says that booking is not set up.
 
 ## Languages
 English, Malayalam (മലയാളം) and Hindi (हिन्दी). The app follows the phone's language on first launch, and users can switch any time from the first screen or ⚙️ Settings.
