@@ -18,6 +18,9 @@ import OpdList from './src/screens/OpdList';
 import { CheckScreen, FactsScreen, RecordsScreen } from './src/screens/Sections';
 import { ConsentScreen, OnlineCard } from './src/screens/Online';
 import { configureSync } from './src/sync';
+import { useConsults } from './src/consults';
+import Book from './src/screens/Book';
+import Requests from './src/screens/Requests';
 
 export type Role = 'mother' | 'asha' | 'dentist';
 const ROLES: Role[] = ['mother', 'asha', 'dentist'];
@@ -28,6 +31,7 @@ const ROLE_ICON: Record<Role, string> = { mother: '🤰', asha: '👩🏽‍⚕�
 const MOTHER_TABS = [
   { id: 'home', icon: '🌸' },
   { id: 'check', icon: '🔍' },
+  { id: 'book', icon: '📅' },
   { id: 'facts', icon: '🛡️' },
   { id: 'records', icon: '📋' },
   { id: 'remind', icon: '⏰' },
@@ -38,8 +42,9 @@ const WORKER_TABS = [
   { id: 'teach', icon: '🌸' },
   { id: 'facts', icon: '🛡️' },
 ] as const;
-// Dentists get the OPD record form and their saved OPD records (no Facts tab).
+// Dentists get consultation requests, the OPD record form and their saved OPD records (no Facts tab).
 const DENTIST_TABS = [
+  { id: 'requests', icon: '📅' },
   { id: 'opd', icon: '📝' },
   { id: 'opdList', icon: '🗂️' },
   { id: 'teach', icon: '🌸' },
@@ -234,6 +239,9 @@ function Main() {
     configureSync(syncUser ? { userId: syncUser.id, name: syncName, role: effectiveRole } : null);
   }, [syncUser?.id, syncName, effectiveRole]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const consults = useConsults(syncUser?.id ?? null, effectiveRole);
+  const openRequests = effectiveRole === 'dentist' ? consults.list.filter((c) => c.status === 'pending').length : 0;
+
   const ready = roleLoaded && dueLoaded && authLoaded && declinedLoaded;
   const needsConsent = !!session && !consent && (askConsent || declined !== session.user.id);
   const needsAuth = !!supabase && !session && !skipAuth;
@@ -267,6 +275,8 @@ function Main() {
             <View style={{ flex: 1 }}>
               {current === 'home' && <Home status={status} onEditDue={() => setSettings(true)} />}
               {current === 'check' && <CheckScreen />}
+              {current === 'book' && <Book consults={consults} week={status?.week ?? null} onSettings={() => setSettings(true)} />}
+              {current === 'requests' && <Requests consults={consults} onSettings={() => setSettings(true)} />}
               {current === 'facts' && <FactsScreen />}
               {current === 'records' && <RecordsScreen online={!!syncUser} />}
               {current === 'remind' && <Remind />}
@@ -280,6 +290,9 @@ function Main() {
               {tabs.map((t) => (
                 <Pressable key={t.id} onPress={() => setTab(t.id)} style={st.tab} accessibilityRole="tab" accessibilityState={{ selected: current === t.id }}>
                   <Text style={{ fontSize: 20, opacity: current === t.id ? 1 : 0.5 }}>{t.icon}</Text>
+                  {t.id === 'requests' && openRequests > 0 && (
+                    <View style={st.badge}><Text style={{ color: '#fff', fontSize: 11, fontWeight: '700' }}>{openRequests}</Text></View>
+                  )}
                   <Text numberOfLines={1} style={{ fontSize: 11, color: current === t.id ? C.primary : C.sub, fontWeight: current === t.id ? '700' : '400' }}>{x.tabs[t.id]}</Text>
                 </Pressable>
               ))}
@@ -296,6 +309,7 @@ const st = StyleSheet.create({
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, paddingTop: 8, borderBottomWidth: 1, borderColor: C.line, backgroundColor: '#fff' },
   tabbar: { flexDirection: 'row', borderTopWidth: 1, borderColor: C.line, backgroundColor: '#fff', paddingVertical: 8 },
   tab: { flex: 1, alignItems: 'center', paddingHorizontal: 2 },
+  badge: { position: 'absolute', top: -4, left: '55%', minWidth: 18, height: 18, borderRadius: 9, paddingHorizontal: 4, backgroundColor: C.warn, alignItems: 'center', justifyContent: 'center' },
   role: { width: '47%', margin: '1.5%', padding: 12, borderRadius: 14, borderWidth: 1, borderColor: C.line, backgroundColor: '#fff', alignItems: 'center' },
   step: { width: 48, height: 48, borderRadius: 24, backgroundColor: C.primarySoft, alignItems: 'center', justifyContent: 'center' },
   stepT: { fontSize: 24, color: C.primary, fontWeight: '700' },

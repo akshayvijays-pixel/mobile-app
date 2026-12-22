@@ -18,8 +18,12 @@ export const LIST_KEYS = { referrals: 'referral', opd: 'opd' } as const;
 type ListKey = keyof typeof LIST_KEYS;
 /** Local copy of the records ASHAs and dentists linked to this mother (read-only). */
 export const FROM_CARERS_KEY = 'fromCarers';
-/** This account's app code, which a mother gives to her ASHA or dentist. */
+/** This account's app code. A mother gives hers to her ASHA or dentist; a dentist gives theirs to patients for booking. */
 export const MY_CODE_KEY = 'myAppCode';
+/** Last downloaded consultation bookings (src/consults.ts). */
+export const CONSULTS_KEY = 'consults';
+/** The dentist a mother last booked with: app code and name. */
+export const MY_DENTIST_KEY = 'myDentist';
 
 const META_KEY = 'sync:meta';
 const isDoc = (k: string): k is (typeof DOC_KEYS)[number] => (DOC_KEYS as readonly string[]).includes(k);
@@ -201,7 +205,10 @@ async function adoptPhoneData(m: Meta, userId: string) {
       for (const k of m.dirty) backup[k] = await getStored(k);
       await setStored(`sync:backup:${m.owner}`, backup, true);
     }
-    for (const k of [...keys, FROM_CARERS_KEY, MY_CODE_KEY]) await setStored(k, undefined, true);
+    for (const k of [...keys, FROM_CARERS_KEY, MY_CODE_KEY, MY_DENTIST_KEY]) await setStored(k, undefined, true);
+    // Bookings may already have been downloaded for the new account.
+    const bookings = await getStored<{ owner: string }>(CONSULTS_KEY);
+    if (bookings?.owner !== userId) await setStored(CONSULTS_KEY, undefined, true);
     Object.assign(m, emptyMeta());
     const mine = await getStored<Record<string, unknown>>(`sync:backup:${userId}`);
     if (mine) {
@@ -312,6 +319,9 @@ export async function deleteOnlineData(userId: string) {
   if (running) await running.catch(() => {});
   const { data: files } = await db.storage.from('photos').list(userId, { limit: 1000 });
   if (files?.length) await db.storage.from('photos').remove(files.map((f) => `${userId}/${f.name}`));
+  // Bookings. PGRST202 means the booking SQL was never run, so there are none.
+  const { error: ce } = await db.rpc('leave_consultations');
+  if (ce && ce.code !== 'PGRST202') throw ce;
   for (const t of ['care_records', 'app_data'] as const) {
     const { error } = await db.from(t).delete().eq('owner', userId);
     if (error) throw error;
@@ -323,4 +333,5 @@ export async function deleteOnlineData(userId: string) {
   await saveMeta();
   await setStored(FROM_CARERS_KEY, undefined, true);
   await setStored(MY_CODE_KEY, undefined, true);
+  await setStored(CONSULTS_KEY, undefined, true);
 }
