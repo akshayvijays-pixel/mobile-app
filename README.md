@@ -24,16 +24,20 @@ Also kept from the MVP: trimester tips, daily gum/habit log with chart, dental v
 - Health data is saved on the phone first (AsyncStorage), so the app works offline. Signed-in users who agree are synced to Supabase (see below).
 
 ## Accounts (login and sign-up)
-The app has email login and sign-up through [Supabase Auth](https://supabase.com/docs/guides/auth). The login page shows every time the app starts unless the user is signed in. Signed-in users stay signed in after closing the app and go straight to their screens. Their role and due date are saved with the account, so logging in on another phone restores them. "Continue without an account" skips login only until the app is closed. Users can log in or out from ⚙️ Settings.
+People log in and sign up with an email address or a phone number, plus a password, through [Supabase Auth](https://supabase.com/docs/guides/auth). The login page shows every time the app starts unless the user is signed in. Signed-in users stay signed in after closing the app and go straight to their screens. Their role and due date are saved with the account, so logging in on another phone restores them. "Continue without an account" skips login only until the app is closed. Users can log in or out from ⚙️ Settings.
 
 Setup:
-1. Create a Supabase project, in the Mumbai region if possible. In Authentication > Sign In / Providers, leave Email turned on.
+1. Create a Supabase project, in the Mumbai region if possible. In Authentication > Sign In / Providers, leave Email turned on, and turn on Phone (see below).
 2. Copy `.env.example` to `.env` and fill in the Project URL and the **publishable** key from the project's Connect dialog. Never use the secret / service_role key in the app.
 3. Rebuild the app (`npx expo prebuild --clean`, then the Android build). Expo reads `EXPO_PUBLIC_*` variables at build time.
 
 The app's own project (`bcvqcfkqldjzcoipznjz`) is built in as the default in `src/supabase.ts`, so no `.env` is needed for normal builds. Use `.env` only to point a build at a different project.
 
 **Email links (confirm sign-up, reset password):** the app asks Supabase to send people back to `bloomsmile://auth`, which opens the app and signs them in (`src/authLinks.ts`). In Supabase → Authentication → URL Configuration, add `bloomsmile://auth` under Redirect URLs.
+
+**Phone numbers:** the login field takes either an email or a phone number (`src/contact.ts`); 10-digit numbers are treated as Indian (+91). In Supabase → Authentication → Sign In / Providers, turn on Phone. The app follows the project's setting for phone confirmations:
+- **On:** sign-up asks for a 6-digit SMS code, and "Forgot password?" works by SMS. This needs a paid SMS provider, and sending SMS in India needs TRAI DLT registration.
+- **Off:** no SMS and no cost, but nobody checks that the number belongs to the person, and a forgotten password cannot be reset by phone.
 
 ## Online records (sync)
 Signed-in users who agree (a consent box at sign-up, or a consent page after login for older accounts) have their records copied to Supabase: ABHA/MCP IDs, ANC visits, self-check, dental history, dental visits, daily log, referrals, OPD records and mouth photos. Records are saved on the phone first and uploaded when there is internet (`src/sync.ts`); logging in on another phone downloads them. Settings shows the sync status and a button to stop and delete everything stored online.

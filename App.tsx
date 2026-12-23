@@ -9,6 +9,7 @@ import { Lang, LangProvider, useT, useX } from './src/i18n';
 import Home from './src/screens/Home';
 import Auth, { NewPassword } from './src/screens/Auth';
 import { handleAuthUrl } from './src/authLinks';
+import { accountLabel } from './src/contact';
 import { supabase } from './src/supabase';
 import Remind from './src/screens/Remind';
 import Screen from './src/screens/Screen';
@@ -119,7 +120,7 @@ function Account({ session, onLogin }: { session: Session | null; onLogin: () =>
   return (
     <Card>
       <H2>{a.title}</H2>
-      <P>{session ? `${a.signedInAs} ${session.user.email ?? ''}` : a.notSignedIn}</P>
+      <P>{session ? `${a.signedInAs} ${accountLabel(session.user)}` : a.notSignedIn}</P>
       {session
         ? <Button label={a.logout} kind="ghost" onPress={() => { supabase?.auth.signOut().catch(() => {}); }} />
         : <Button label={`${a.login} / ${a.signup}`} kind="ghost" onPress={onLogin} />}
@@ -254,7 +255,7 @@ function Main() {
         {!ready ? null : recovery && session ? (
           <NewPassword onDone={() => setRecovery(false)} />
         ) : needsAuth ? (
-          <Auth key={linkError ? 'link-error' : 'auth'} linkError={linkError} onSkip={() => setSkipAuth(true)} />
+          <Auth key={linkError ? 'link-error' : 'auth'} linkError={linkError} onRecovery={setRecovery} onSkip={() => setSkipAuth(true)} />
         ) : needsConsent ? (
           <ConsentScreen onDecline={() => { setDeclined(session!.user.id); setAskConsent(false); }} />
         ) : needsOnboarding ? (
