@@ -80,7 +80,7 @@ export const Field = ({ label, value, onChangeText, keyboardType, placeholder, m
 }) => (
   <View style={{ marginBottom: 8 }}>
     <Text style={{ color: C.sub, fontSize: 13, marginBottom: 4 }}>{label}</Text>
-    <TextInput value={value} onChangeText={onChangeText} keyboardType={keyboardType} placeholder={placeholder} multiline={multiline}
+    <TextInput value={value} onChangeText={onChangeText} keyboardType={keyboardType} placeholder={placeholder} placeholderTextColor="#9a8f98" multiline={multiline}
       secureTextEntry={secure} autoCapitalize={secure || keyboardType === 'email-address' ? 'none' : undefined}
       autoCorrect={secure || keyboardType === 'email-address' ? false : undefined}
       accessibilityLabel={label}
